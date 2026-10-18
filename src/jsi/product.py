@@ -1,0 +1,202 @@
+"""Product services: cohort selection, consolidation, coverage and evidence."""
+
+from collections import Counter
+from datetime import datetime, timezone
+from itertools import combinations
+from pathlib import Path
+import re
+from .baseline import ALIASES
+from .connectors import SOURCES
+from .dedup import cluster
+from .extraction import TAXONOMY, extract_candidate, language_hint, seniority
+from .pipeline import report
+from .storage import connect
+from .geography import is_india_location
+
+ROLES = {
+    "data": r"\bdata\s+engineer(?:ing)?\b",
+    "ml": r"\b(?:machine learning|ml|ai)\s+engineer(?:ing)?\b",
+}
+
+
+def dashboard(
+    database: Path,
+    role: str = "all",
+    location: str = "all",
+    *,
+    source: str = "all",
+    level: str = "all",
+    language: str = "all",
+    requirement: str = "all",
+    extractor: str = "baseline",
+    deduplicate: bool = True,
+    market: str = "all",
+) -> dict:
+    if role not in ("all", *ROLES) or level not in (
+        "all",
+        "entry",
+        "senior",
+        "unspecified",
+    ):
+        raise ValueError("unsupported role or seniority")
+    if language not in ("all", "en-likely", "other-or-unknown") or requirement not in (
+        "all",
+        "required",
+        "preferred",
+        "mentioned",
+        "unclear",
+        "negated",
+    ):
+        raise ValueError("unsupported language or requirement")
+    if extractor not in ("baseline", "rules"):
+        raise ValueError("unsupported extractor")
+    snapshot = report(database)
+    if market not in ("all", "india"):
+        raise ValueError("unsupported market")
+    all_postings = [
+        p
+        for p in snapshot["postings"]
+        if market == "all" or is_india_location(p["location"])
+    ]
+    for posting in all_postings:
+        posting["language"] = language_hint(posting["clean_text"])
+        posting["seniority"] = seniority(posting["title"])
+        if extractor == "rules":
+            posting["mentions"] = extract_candidate(
+                posting["clean_text"], posting["language"]
+            )
+        else:
+            for mention in posting["mentions"]:
+                mention["negated"] = False
+    selected_records = [
+        p
+        for p in all_postings
+        if (role == "all" or re.search(ROLES[role], p["title"], re.I))
+        and (location == "all" or p["location"] == location)
+        and (source == "all" or p["source"] == source)
+        and (level == "all" or p["seniority"] == level)
+        and (language == "all" or p["language"] == language)
+    ]
+    selected = (
+        cluster(selected_records)
+        if deduplicate
+        else [
+            dict(
+                p,
+                duplicate_count=0,
+                cluster_members=[
+                    {
+                        "source": p["source"],
+                        "source_id": p["source_id"],
+                        "url": p["url"],
+                    }
+                ],
+            )
+            for p in selected_records
+        ]
+    )
+    counts, pair_counts, classes = Counter(), Counter(), {}
+    for posting in selected:
+
+        def include(mention):
+            if requirement == "all":
+                return True
+            if requirement == "negated":
+                return mention.get("negated", False)
+            return mention["requirement_class"] == requirement and not mention.get(
+                "negated", False
+            )
+
+        posting["visible_mentions"] = [m for m in posting["mentions"] if include(m)]
+        present = {m["skill"] for m in posting["visible_mentions"]}
+        counts.update(present)
+        pair_counts.update(combinations(sorted(present), 2))
+        for skill, category in {
+            (m["skill"], "negated" if m.get("negated") else m["requirement_class"])
+            for m in posting["mentions"]
+        }:
+            classes.setdefault(skill, Counter())[category] += 1
+    dates = [p["observed_at"] for p in selected]
+    with connect(database) as db:
+        runs = [
+            dict(row)
+            for row in db.execute("SELECT * FROM fetch_runs ORDER BY id DESC LIMIT 10")
+        ]
+        days = db.execute(
+            "SELECT COUNT(DISTINCT substr(observed_at,1,10)) FROM posting_versions"
+        ).fetchone()[0]
+    taxonomy = TAXONOMY if extractor == "rules" else ALIASES
+    return {
+        "product": "RoleRadar",
+        "market": market,
+        "market_scope": "India: explicit country metadata required"
+        if market == "india"
+        else "Unrestricted internal analysis",
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "mode": "synthetic"
+        if all_postings and all(p["source"] == "synthetic" for p in all_postings)
+        else "supplied",
+        "extractor": extractor,
+        "extractor_status": "unevaluated candidate rules"
+        if extractor == "rules"
+        else "dictionary baseline",
+        "coverage": {
+            "posting_count": len(selected),
+            "source_record_count": len(selected_records),
+            "duplicates_consolidated": len(selected_records) - len(selected),
+            "deduplication": "exact normalized company/title/location/text"
+            if deduplicate
+            else "disabled",
+            "total_postings": len(all_postings),
+            "source_counts": dict(Counter(p["source"] for p in selected_records)),
+            "observed_from": min(dates) if dates else None,
+            "observed_to": max(dates) if dates else None,
+            "unknown_locations": sum(p["location"] == "unknown" for p in selected),
+            "observation_days": days,
+            "trend_status": "Not enabled: comparable historical cohort coverage has not been established.",
+        },
+        "filters": {
+            "role": role,
+            "location": location,
+            "source": source,
+            "level": level,
+            "language": language,
+            "requirement": requirement,
+            "extractor": extractor,
+            "available_locations": sorted({p["location"] for p in all_postings}),
+            "available_sources": sorted({p["source"] for p in all_postings}),
+        },
+        "taxonomy": [
+            {"id": skill, "label": aliases[0]} for skill, aliases in taxonomy.items()
+        ],
+        "skills": [
+            {
+                "skill": skill,
+                "posting_count": count,
+                "percentage": round(count / len(selected) * 100, 1),
+                "requirement_counts": dict(classes.get(skill, {})),
+            }
+            for skill, count in sorted(counts.items(), key=lambda p: (-p[1], p[0]))
+        ],
+        "cooccurrence": [
+            {"skills": list(pair), "posting_count": count}
+            for pair, count in pair_counts.most_common(12)
+        ],
+        "postings": selected,
+        "fetch_runs": runs,
+        "source_attribution": [
+            {"id": key, **value}
+            for key, value in SOURCES.items()
+            if key in {p["source"] for p in selected_records}
+        ],
+        "limitations": [
+            "India launch: current live coverage is remote roles explicitly listing India, not all Indian onsite/hybrid or fresher hiring. Country listing does not guarantee individual eligibility.",
+            "Exact text consolidation is an estimate, not proof of unique vacancies; fuzzy candidates are never auto-merged.",
+            "Role and seniority matching use titles; location labels do not establish eligibility.",
+            "English-likely is a heuristic, not a verified language label. English rules abstain on other languages.",
+            "Rule-derived requirement labels are not human-verified. Inspect context before choosing a learning priority.",
+            "The dictionary is limited; missing skills and extraction errors remain possible.",
+            "Snapshot frequencies describe collected sources, not the entire market. Trend analysis is disabled.",
+            "Source disappearance is not expiry. Exported reports include source text; respect applicable source terms.",
+        ],
+    }

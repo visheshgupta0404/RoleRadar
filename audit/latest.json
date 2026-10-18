@@ -1,0 +1,46 @@
+{
+  "fetched_at": "2026-10-17T10:47:06.557391+00:00",
+  "scope": "one response per source; aggregate only",
+  "sources": {
+    "remoteok": {
+      "url": "https://remoteok.com/api",
+      "status": "ok",
+      "records": 99,
+      "nonempty_descriptions": 99,
+      "raw_html_length_min": 543,
+      "raw_html_length_max": 17737,
+      "raw_html_over_5000": 43,
+      "de_title_candidates": 0,
+      "ml_title_candidates": 0,
+      "missing_location": 41,
+      "missing_source_id": 0,
+      "duplicate_source_ids": 0,
+      "missing_posted_date": 0,
+      "date_field": "date (ISO string)",
+      "next_page_present": null,
+      "pagination_followed": false,
+      "completeness": "unverified; HTML length is not completeness",
+      "eligible_geography": "unverified; no target country supplied"
+    },
+    "arbeitnow": {
+      "url": "https://www.arbeitnow.com/api/job-board-api",
+      "status": "ok",
+      "records": 300,
+      "nonempty_descriptions": 300,
+      "raw_html_length_min": 1615,
+      "raw_html_length_max": 43239,
+      "raw_html_over_5000": 250,
+      "de_title_candidates": 6,
+      "ml_title_candidates": 6,
+      "missing_location": 27,
+      "missing_source_id": 0,
+      "duplicate_source_ids": 0,
+      "missing_posted_date": 0,
+      "date_field": "created_at (epoch seconds)",
+      "next_page_present": true,
+      "pagination_followed": false,
+      "completeness": "unverified; HTML length is not completeness",
+      "eligible_geography": "unverified; no target country supplied"
+    }
+  }
+}

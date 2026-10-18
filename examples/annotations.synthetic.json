@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "purpose": "Synthetic tooling example; not human annotation or market data.",
+  "records": [
+    {
+      "id": "synthetic-label-1",
+      "text": "Python is required. SQL is preferred. Docker is not required.",
+      "text_sha256": "f81928cba7b814b0f044468af46323110b96099e9c8cfebf7ac4f7789d690d26",
+      "reviewed": true,
+      "annotation_type": "synthetic",
+      "annotator": "synthetic-example-author",
+      "split": "test",
+      "cluster_id": "synthetic-label-1",
+      "labels": [
+        {
+          "skill": "python",
+          "start": 0,
+          "end": 6,
+          "evidence": "Python",
+          "requirement_class": "required",
+          "negated": false
+        },
+        {
+          "skill": "sql",
+          "start": 20,
+          "end": 23,
+          "evidence": "SQL",
+          "requirement_class": "preferred",
+          "negated": false
+        },
+        {
+          "skill": "docker",
+          "start": 38,
+          "end": 44,
+          "evidence": "Docker",
+          "requirement_class": "mentioned",
+          "negated": true
+        }
+      ]
+    }
+  ]
+}

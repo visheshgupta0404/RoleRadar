@@ -1,0 +1,74 @@
+[
+  {
+    "source": "synthetic",
+    "title": "Data Engineer",
+    "observed_at": "2026-10-18T12:00:00Z",
+    "location": "Bengaluru, India",
+    "description": "<h2>Requirements</h2><p>Python and SQL experience. Airflow is preferred.</p>",
+    "company": "Example · Cedar",
+    "source_id": "product-demo-1"
+  },
+  {
+    "source": "synthetic",
+    "title": "Junior Data Engineer",
+    "observed_at": "2026-10-18T12:00:00Z",
+    "location": "Bengaluru, India",
+    "description": "<p>Build SQL models in dbt. Our stack includes PostgreSQL and Docker.</p>",
+    "company": "Example · Fern",
+    "source_id": "product-demo-2"
+  },
+  {
+    "source": "synthetic",
+    "title": "Data Engineer",
+    "observed_at": "2026-10-18T12:00:00Z",
+    "location": "Hyderabad, India",
+    "description": "<p>Work with Python, SQL and Apache Spark. AWS experience is a plus.</p>",
+    "company": "Example · Moss",
+    "source_id": "product-demo-3"
+  },
+  {
+    "source": "synthetic",
+    "title": "Data Engineer",
+    "observed_at": "2026-10-18T12:00:00Z",
+    "location": "Remote, India",
+    "description": "<p>Python and PostgreSQL. Docker is not required. SQL experience is useful.</p>",
+    "company": "Example · Oak",
+    "source_id": "product-demo-4"
+  },
+  {
+    "source": "synthetic",
+    "title": "Senior Data Engineer",
+    "observed_at": "2026-10-18T12:00:00Z",
+    "location": "Hyderabad, India",
+    "description": "<p>Maintain Airflow workflows, PySpark jobs and SQL models on AWS.</p>",
+    "company": "Example · Birch",
+    "source_id": "product-demo-5"
+  },
+  {
+    "source": "synthetic",
+    "title": "Data Engineer",
+    "observed_at": "2026-10-18T12:00:00Z",
+    "location": "Remote, India",
+    "description": "<p>Python, dbt and SQL. Familiarity with Airflow is preferred.</p>",
+    "company": "Example · Pine",
+    "source_id": "product-demo-6"
+  },
+  {
+    "source": "synthetic",
+    "title": "Machine Learning Engineer",
+    "observed_at": "2026-10-18T12:00:00Z",
+    "location": "Bengaluru, India",
+    "description": "<p>Python and Docker experience. Deploy models on AWS.</p>",
+    "company": "Example · Reed",
+    "source_id": "product-demo-7"
+  },
+  {
+    "source": "synthetic",
+    "title": "ML Engineer",
+    "observed_at": "2026-10-18T12:00:00Z",
+    "location": "Hyderabad, India",
+    "description": "<p>Python, SQL and Docker. Our data platform uses Apache Spark.</p>",
+    "company": "Example · Elm",
+    "source_id": "product-demo-8"
+  }
+]

@@ -1,0 +1,14 @@
+[
+  {
+    "source": "synthetic", "source_id": "demo-1",
+    "title": "Data Engineer", "company": "Example Company A",
+    "location": "Example region", "observed_at": "2026-10-18T10:00:00Z",
+    "description": "<h2>Requirements</h2><p>Python and SQL experience.</p><p>Airflow is preferred.</p>"
+  },
+  {
+    "source": "synthetic", "source_id": "demo-2",
+    "title": "Data Engineer", "company": "Example Company B",
+    "location": "unknown", "observed_at": "2026-10-18T10:00:00Z",
+    "description": "<p>Work with PostgreSQL, SQL, Docker and dbt.</p>"
+  }
+]

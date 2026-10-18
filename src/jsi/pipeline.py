@@ -1,0 +1,140 @@
+"""Atomic import and evidence-backed snapshot reporting."""
+
+from collections import Counter
+from dataclasses import asdict
+import hashlib
+import json
+from pathlib import Path
+
+from .baseline import extract
+from .contracts import Posting
+from .normalization import CLEANING_VERSION, clean_description
+from .storage import connect
+
+
+def ingest(input_path: Path, database: Path) -> dict:
+    """Import an explicitly supplied, permitted JSON list; all-or-nothing."""
+    if input_path.stat().st_size > 10_000_000:
+        raise ValueError("input exceeds 10 MB limit")
+    rows = json.loads(input_path.read_text(encoding="utf-8-sig"))
+    return ingest_rows(rows, database)
+
+
+def ingest_rows(rows: list, database: Path) -> dict:
+    """Validate and commit a supplied batch without writing an intermediate corpus."""
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("input must be a nonempty JSON list")
+    prepared = []
+    for index, row in enumerate(rows):
+        try:
+            posting = Posting.from_dict(row)
+            text = clean_description(posting.description)
+            if not text:
+                raise ValueError("description has no visible text")
+            content = {
+                **asdict(posting),
+                "description": text,
+                "cleaning_version": CLEANING_VERSION,
+            }
+            content.pop("observed_at")
+            if not content.get("url"):
+                content.pop("url", None)  # Preserve hashes of pre-URL imports.
+            digest = hashlib.sha256(
+                json.dumps(content, sort_keys=True).encode()
+            ).hexdigest()
+            prepared.append((posting, text, digest))
+        except ValueError as exc:
+            raise ValueError(f"record {index}: {exc}") from exc
+    inserted = 0
+    with connect(database) as db, db:
+        for posting, text, digest in prepared:
+            # One observation time cannot claim two different versions.
+            existing = db.execute(
+                "SELECT content_hash FROM posting_versions WHERE source=? AND source_id=? AND observed_at=?",
+                (posting.source, posting.source_id, posting.observed_at),
+            ).fetchone()
+            if existing and existing["content_hash"] != digest:
+                raise ValueError("conflicting content for the same posting observation")
+            db.execute(
+                """INSERT INTO postings VALUES (?, ?, ?, ?)
+                ON CONFLICT(source,source_id) DO UPDATE SET
+                first_seen=MIN(first_seen,excluded.first_seen),
+                last_seen=MAX(last_seen,excluded.last_seen)""",
+                (
+                    posting.source,
+                    posting.source_id,
+                    posting.observed_at,
+                    posting.observed_at,
+                ),
+            )
+            cursor = db.execute(
+                """INSERT OR IGNORE INTO posting_versions
+                (source,source_id,content_hash,observed_at,title,company,location,posted_at,clean_text,cleaning_version,url)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    posting.source,
+                    posting.source_id,
+                    digest,
+                    posting.observed_at,
+                    posting.title,
+                    posting.company,
+                    posting.location,
+                    posting.posted_at,
+                    text,
+                    CLEANING_VERSION,
+                    posting.url,
+                ),
+            )
+            inserted += cursor.rowcount
+    return {"records_received": len(prepared), "observations_inserted": inserted}
+
+
+def report(database: Path) -> dict:
+    if not database.is_file():
+        raise ValueError("database does not exist; import postings first")
+    with connect(database) as db:
+        rows = db.execute("""SELECT v.* FROM posting_versions v JOIN postings p
+            ON v.source=p.source AND v.source_id=p.source_id AND v.observed_at=p.last_seen
+            ORDER BY v.source,v.source_id""").fetchall()
+    counts: Counter = Counter()
+    evidence = []
+    for row in rows:
+        mentions = extract(row["clean_text"])
+        counts.update({mention["skill"] for mention in mentions})
+        evidence.append(
+            {
+                "source": row["source"],
+                "source_id": row["source_id"],
+                "title": row["title"],
+                "company": row["company"],
+                "location": row["location"],
+                "observed_at": row["observed_at"],
+                "url": row["url"],
+                "posted_at": row["posted_at"],
+                "content_hash": row["content_hash"],
+                "cleaning_version": row["cleaning_version"],
+                "clean_text": row["clean_text"],
+                "mentions": mentions,
+            }
+        )
+    return {
+        "scope": "latest observation per source posting; no cross-source deduplication or role filtering",
+        "posting_count": len(rows),
+        "source_counts": dict(Counter(row["source"] for row in rows)),
+        "skills": [
+            {
+                "skill": skill,
+                "posting_count": count,
+                "percentage": round(100 * count / len(rows), 2),
+            }
+            for skill, count in sorted(
+                counts.items(), key=lambda item: (-item[1], item[0])
+            )
+        ],
+        "limitations": [
+            "Mentions are not verified requirements; classification remains unclear.",
+            "No human evaluation, market representativeness, or verified duplicate clusters.",
+            "Offsets refer to cleaned text; synthetic inputs do not demonstrate market demand.",
+        ],
+        "postings": evidence,
+    }

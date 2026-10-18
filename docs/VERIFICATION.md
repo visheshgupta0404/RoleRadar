@@ -1,0 +1,46 @@
+# Verification — 18 October 2026
+
+## Passed locally
+
+- Python 3.14: 37 unit/integration tests, including transaction rollback, late updates, timestamp ordering, schema migration paths, source-run failure handling, bounded retries, rule negation, language abstention, exact-text consolidation, technical-punctuation preservation, annotation concurrency/history/token checks, evaluation provenance/leakage, model training guards, backup and Parquet round trips.
+- JavaScript syntax checks for app.js and annotation.js.
+- Editable install of version 0.2.0 with pinned serve/analytics/dev extras.
+- Built wheel contains logo, UI, annotation files and demo fixtures.
+- Live bounded collection: 48 JobTech + 1 Remote OK source postings. Typed analytical export: 49 postings and 359 candidate skill mentions. No accuracy claim follows from these counts.
+- Browser: desktop layout/logo, real-data rendering, entry-level filtering, skill-profile comparison, evidence selection, empty results, full context, JSON download and human-review page.
+- Browser export parsed successfully. Unicode highlight offsets now use code points rather than UTF-16 indices.
+- Responsive DOM check at mobile width: content width equals viewport width (no horizontal overflow). Native screenshot scaling was limited; this is not a comprehensive mobile-device certification.
+- Browser draft save exercised only against a separate synthetic file. Actual 21-example human pilot remains entirely unreviewed.
+- Synthetic model train/load/held-out scoring path executes; synthetic metrics are not real-data performance.
+
+## Not verified / not claimed
+
+- No human gold labels, held-out real-data accuracy, calibrated probabilities, user-study outcomes or hiring impact.
+- No trained classifier is selected for the dashboard. Expanded dictionary/rules remain explicitly unvalidated estimates.
+- No Docker execution: Docker is not installed here. No public deployment or cloud infrastructure.
+- No 90-day observation coverage; trend reporting is disabled.
+- CI definition exists but has not run on GitHub; other supported Python versions have not been tested locally.
+- No scheduled task or recurring background collector installed.
+
+## Required next input
+
+A person must review the development pilot. Open the local annotation workspace and label the first five examples, record time, and save. Then decide whether to finish the 21-record pilot or narrow annotation scope before acquiring a separate frozen test set. Do not label machine output as human review.
+
+
+## India-first change verification — 18 October 2026
+
+- 42 Python tests pass, including explicit country checks, worldwide/APAC/unknown/foreign exclusions, expiry and incompatible timezone rejection, query-overlap deduplication and an HTTP query override rejection on a mixed-market database.
+- Served API enforces market=india. Live collection: 87 source records/groups, 31 DE and 56 AI/ML. No archived overseas records are served. Browser rendered 31 DE groups with only Remote, India in the location menu and an explicit remote-only coverage notice.
+- New India pilot has 30 DE drafts, all unreviewed. Earlier overseas labels/pilot remain separate.
+- No claims of India-wide market representativeness, onsite/hybrid coverage, fresher representativeness or measured ML accuracy. Source is Himalayas, attributed at report and original-listing level.
+
+
+## Guided product usability verification — 18 October 2026
+
+- 46 Python tests pass. New checks cover launcher reuse, foreign-market rejection, occupied-port safety and optional-skill classification. Rules version 0.3 fixes optional mentions being incorrectly flagged as negated.
+- Node calculation checks pass for per-posting counts, negation exclusion, known-skill gaps, no remaining gaps, empty samples and foundation ordering. JavaScript syntax checked.
+- Browser: select Python/SQL, build DE report (31 ads), inspect ETL explanation and highlights, download readable text, change target (old results hidden), junior DE (1 ad), junior ML (0 ads), explicit broaden to all ML levels (56 ads), clear selections, beginner guidance and unmatched skill search.
+- Readable download inspected: 83 lines, selected profile, counts, source links and limitations present.
+- Mobile width checked at 390x844: content and viewport both 375 CSS pixels; no horizontal overflow. Viewport override reset afterward.
+- Live recovery checked: stop owned local server, build fails with helpful message and hides stale report; launcher restarts, build succeeds with Python/SQL choices preserved. Cold launch and repeated-launch reuse checked. Browser-open invocation mocked during launcher verification to avoid opening duplicate user tabs.
+- No new human labels, national market coverage, measured recommendation accuracy, user-adoption results or production deployment claimed.

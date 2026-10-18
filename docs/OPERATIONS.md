@@ -1,0 +1,66 @@
+# Operations and deployment
+
+## Local setup and serving
+
+Run commands from the project root. Install `.[serve,analytics,dev]` in `.venv`. Run `scripts/start.ps1` for the collected data with local annotations, or `scripts/start.ps1 -Demo` for fictional examples. Both use Waitress. Core CLI commands still work without optional extras; warehouse export requires DuckDB.
+
+The default bind is loopback. The app has no accounts or authentication. The annotation workspace is a local single-writer tool with a per-process request token, same-origin checks, immutable text and optimistic revision checks. **Do not expose the annotation API to the internet.** Profiles are not saved. Public hosting needs TLS, explicit allowed hosts, access design and a reviewed data-publication policy; a WSGI server alone does not establish production readiness.
+
+## Data refresh and failure recovery
+
+`scripts/refresh.ps1` runs one bounded collection per enabled source, then prints health. No scheduled task has been installed. The script can be invoked by an external scheduler after choosing a suitable cadence; avoid overlapping runs and respect source limits.
+
+Failed pagination does not commit its batch. Earlier successful source runs remain available. Fetch runs record status and error type. A killed process can leave `running`; health reports unfinished runs. Inspect it before retrying. Idempotent posting identity prevents additional current records; new collection timestamps intentionally retain new observations. Missing source records are never silently expired.
+
+`jsi --database data/roleradar-india.sqlite health` reports freshness and last fetch. A failed latest run does not invalidate earlier data but needs attention. Staleness threshold is 48 hours for this release; it is a visible heuristic, not a contractual SLA.
+
+## Backup and restore
+
+```powershell
+.venv\Scripts\jsi --database data/roleradar-india.sqlite backup data/backups/manual-001.sqlite
+```
+
+Backup uses SQLite's online backup API, closes connections and verifies integrity. It refuses existing destinations. To restore, stop the app and collector, preserve the current database under a new name, then copy the chosen backup to a new database path. Launch against that path and verify health/counts before replacing anything. Annotation file revisions live beside the file in `.annotation-history`; restore a revision to a new filename and verify before use. No automatic purge is configured.
+
+## Analytical export
+
+```powershell
+.venv\Scripts\jsi --database data/roleradar-india.sqlite warehouse data/warehouse/manual-001
+```
+
+Creates a new directory containing typed `postings.parquet`, `skill_mentions.parquet`, `analytics.duckdb` and a manifest. SQL view `skill_frequency_by_source` counts distinct source-posting keys. Export is latest-source-record scope, not exact-text consolidated groups. Requirement labels are rule estimates. The output refuses overwrite; a failed export may leave a partial directory that must not be treated as successful without its manifest and checks.
+
+## Training and evaluation
+
+1. Human reviewer completes the development pilot; keep held-out data untouched.
+2. Freeze taxonomy/guidelines and acquire an independent held-out cohort. Keep job families in one split.
+3. Score baseline and rules; inspect missed/extra skills, span errors and requirement metrics.
+4. Train a JSON context classifier explicitly:
+
+```powershell
+.venv\Scripts\jsi train data/annotations/india-development-pilot.json --output models/context-001.json
+.venv\Scripts\jsi evaluate data/annotations/combined-reviewed.json --extractor ml --model models/context-001.json
+```
+
+Training requires reviewed development labels and at least two examples in each of at least two classes. The model learns context around dictionary mentions; it is not open-ended NER. Synthetic override exists only for software testing, and artifacts retain provenance. Probabilities are uncalibrated; low confidence abstains. Held-out text/cluster overlap with training is rejected. Reviewers must still identify near duplicates; hashes cannot discover all leakage. Model loading uses JSON, never pickle.
+
+No trained classifier is currently used by the dashboard. Enabling a model in the user-facing report should follow human evaluation and a documented choice over baselines, not just successful training.
+
+## Container recipe
+
+Docker is not installed on the current machine, so this recipe has not been executed here.
+
+```powershell
+docker build -t roleradar:0.2 .
+docker run --rm -p 127.0.0.1:8765:8765 -v "${PWD}/data:/data" -e ROLERADAR_DATABASE=/data/roleradar-india.sqlite roleradar:0.2
+```
+
+The image runs as a non-root user with a health check. Data must already exist in the mounted directory. Set `ROLERADAR_ALLOWED_HOSTS` to a comma-separated host allowlist for a reviewed deployment. Do not bind a public port or enable the local annotation file without a suitable security/access design.
+
+## Observability and privacy
+
+No credentials are needed for the enabled public feeds. Errors are logged as event/error types without source payloads. Health exposes counts and freshness, not filesystem paths or secrets. Raw data, annotation history and models are excluded from Git/Docker context. Exported reports can contain full source descriptions; respect source terms before distributing them. Keep backups local unless a destination is explicitly authorized.
+
+## No-terminal local launch
+
+Double-click `Open RoleRadar.cmd` at the project root. It uses the installed virtual environment and `jsi.launcher` to reuse or start the loopback India service, then opens the browser. Closing the launcher does not stop the server. Logs: `work/logs/launcher.log`. No scheduled task is installed. A foreign or occupied service on port 8765 is reported instead of overwritten.
