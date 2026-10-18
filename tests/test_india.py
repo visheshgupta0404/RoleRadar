@@ -80,9 +80,14 @@ class IndiaTests(unittest.TestCase):
                 source="legacy",
                 source_id="overseas",
                 location="Stockholm, Sweden",
+                countries=["Sweden"],
             )
             unknown = dict(
-                india, source="legacy", source_id="unknown", location="Remote"
+                india,
+                source="legacy",
+                source_id="unknown",
+                location="Remote",
+                countries=[],
             )
             ingest_rows([india, overseas, unknown], db)
             result = dashboard(db, market="india")

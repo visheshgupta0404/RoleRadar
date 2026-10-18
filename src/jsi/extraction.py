@@ -75,8 +75,7 @@ def classify(text: str, start: int, end: int) -> tuple[str, bool]:
     negated = bool(
         re.search(r"(?:no|not|without)\s+(?:\w+\s+){0,2}" + token, near)
         or re.search(
-            token
-            + r"\s+(?:is\s+|experience\s+is\s+)?not\s+(?:required|necessary)",
+            token + r"\s+(?:is\s+|experience\s+is\s+)?not\s+(?:required|necessary)",
             near,
         )
     )

@@ -2,6 +2,7 @@
 
 from collections import Counter
 from dataclasses import asdict
+from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
@@ -39,6 +40,15 @@ def ingest_rows(rows: list, database: Path) -> dict:
             content.pop("observed_at")
             if not content.get("url"):
                 content.pop("url", None)  # Preserve hashes of pre-URL imports.
+            for key, default in (
+                ("expires_at", None),
+                ("countries", ()),
+                ("work_mode", "unknown"),
+            ):
+                if content.get(key) == default:
+                    content.pop(
+                        key, None
+                    )  # Legacy reimports retain their content hashes.
             digest = hashlib.sha256(
                 json.dumps(content, sort_keys=True).encode()
             ).hexdigest()
@@ -69,8 +79,8 @@ def ingest_rows(rows: list, database: Path) -> dict:
             )
             cursor = db.execute(
                 """INSERT OR IGNORE INTO posting_versions
-                (source,source_id,content_hash,observed_at,title,company,location,posted_at,clean_text,cleaning_version,url)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (source,source_id,content_hash,observed_at,title,company,location,posted_at,clean_text,cleaning_version,url,expires_at,countries_json,work_mode)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (
                     posting.source,
                     posting.source_id,
@@ -83,22 +93,39 @@ def ingest_rows(rows: list, database: Path) -> dict:
                     text,
                     CLEANING_VERSION,
                     posting.url,
+                    posting.expires_at,
+                    json.dumps(posting.countries),
+                    posting.work_mode,
                 ),
             )
             inserted += cursor.rowcount
     return {"records_received": len(prepared), "observations_inserted": inserted}
 
 
-def report(database: Path) -> dict:
+def report(
+    database: Path, *, include_expired: bool = True, as_of: str | None = None
+) -> dict:
     if not database.is_file():
         raise ValueError("database does not exist; import postings first")
     with connect(database) as db:
         rows = db.execute("""SELECT v.* FROM posting_versions v JOIN postings p
             ON v.source=p.source AND v.source_id=p.source_id AND v.observed_at=p.last_seen
             ORDER BY v.source,v.source_id""").fetchall()
+    now = (
+        datetime.fromisoformat(as_of.replace("Z", "+00:00"))
+        if as_of
+        else datetime.now(timezone.utc)
+    )
+    if now.tzinfo is None:
+        raise ValueError("as_of requires a timezone")
     counts: Counter = Counter()
     evidence = []
     for row in rows:
+        expired = bool(
+            row["expires_at"] and datetime.fromisoformat(row["expires_at"]) <= now
+        )
+        if expired and not include_expired:
+            continue
         mentions = extract(row["clean_text"])
         counts.update({mention["skill"] for mention in mentions})
         evidence.append(
@@ -111,6 +138,14 @@ def report(database: Path) -> dict:
                 "observed_at": row["observed_at"],
                 "url": row["url"],
                 "posted_at": row["posted_at"],
+                "expires_at": row["expires_at"],
+                "expiry_status": "expired_by_source_date"
+                if expired
+                else "within_source_expiry"
+                if row["expires_at"]
+                else "unknown",
+                "countries": json.loads(row["countries_json"]),
+                "work_mode": row["work_mode"],
                 "content_hash": row["content_hash"],
                 "cleaning_version": row["cleaning_version"],
                 "clean_text": row["clean_text"],
@@ -119,13 +154,13 @@ def report(database: Path) -> dict:
         )
     return {
         "scope": "latest observation per source posting; no cross-source deduplication or role filtering",
-        "posting_count": len(rows),
-        "source_counts": dict(Counter(row["source"] for row in rows)),
+        "posting_count": len(evidence),
+        "source_counts": dict(Counter(p["source"] for p in evidence)),
         "skills": [
             {
                 "skill": skill,
                 "posting_count": count,
-                "percentage": round(100 * count / len(rows), 2),
+                "percentage": round(100 * count / len(evidence), 2),
             }
             for skill, count in sorted(
                 counts.items(), key=lambda item: (-item[1], item[0])

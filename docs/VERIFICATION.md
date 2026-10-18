@@ -44,3 +44,13 @@ A person must review the development pilot. Open the local annotation workspace 
 - Mobile width checked at 390x844: content and viewport both 375 CSS pixels; no horizontal overflow. Viewport override reset afterward.
 - Live recovery checked: stop owned local server, build fails with helpful message and hides stale report; launcher restarts, build succeeds with Python/SQL choices preserved. Cold launch and repeated-launch reuse checked. Browser-open invocation mocked during launcher verification to avoid opening duplicate user tabs.
 - No new human labels, national market coverage, measured recommendation accuracy, user-adoption results or production deployment claimed.
+
+
+## v0.3 release hardening — 19 October 2026
+
+- 63 Python tests, including real production-HTTP save/413 rejection, expiry-time transitions, schema-v2 migration/hash preservation, cross-process lock release after a killed writer, country/URL validation, unknown-employer concentration and daily cache enforcement. Full checks run through scripts/verify.py with test counts/skips and a source fingerprint in the local report.
+- Frontend calculation and both JavaScript syntax checks, Python lint/format and synthetic extractor benchmark pass. Synthetic baseline/rules/ML comparisons remain blocked from human-evaluation release review.
+- Live schema upgrade preceded by an integrity-checked backup. A restore drill compared all 87 latest records and evidence/metadata. Typed India warehouse regenerated under schema v2; generated datasets stay out of Git.
+- Migration refresh: 160 retrieved results, 110 relevant occurrences, 24 query-overlap IDs removed, 86 accepted observations; 86 of 87 current records now have expiry/country metadata. The remaining historical record is explicitly unknown and never marked closed merely because it was not reobserved.
+- Browser smoke: 31 DE ads, Python/SQL profile, evidence, clear expiry-completeness notice and no console errors. The earlier browser workflow checks still apply; no new ML accuracy or nationwide data claim is made.
+- Previous hosted run for 9cae255 succeeded. Current release CI must be checked on GitHub Actions: Python 3.11–3.14, package builds and a synthetic India container smoke. No container success is inferred from the YAML alone.

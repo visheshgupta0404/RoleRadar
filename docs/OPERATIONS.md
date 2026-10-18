@@ -2,13 +2,13 @@
 
 ## Local setup and serving
 
-Run commands from the project root. Install `.[serve,analytics,dev]` in `.venv`. Run `scripts/start.ps1` for the collected data with local annotations, or `scripts/start.ps1 -Demo` for fictional examples. Both use Waitress. Core CLI commands still work without optional extras; warehouse export requires DuckDB.
+Run commands from the project root. Install `.[serve,analytics,dev]` in `.venv`. Run `scripts/start.ps1` for the collected data with local annotations, or `scripts/start.ps1 -Demo` for fictional examples. Both use Waitress. Core CLI commands still work without optional extras; warehouse export requires DuckDB. Full release checks also need Node.js.
 
-The default bind is loopback. The app has no accounts or authentication. The annotation workspace is a local single-writer tool with a per-process request token, same-origin checks, immutable text and optimistic revision checks. **Do not expose the annotation API to the internet.** Profiles are not saved. Public hosting needs TLS, explicit allowed hosts, access design and a reviewed data-publication policy; a WSGI server alone does not establish production readiness.
+The default bind is loopback. The app has no accounts or authentication. The annotation workspace is a local research tool with a per-process request token, same-origin checks, immutable text and optimistic revision checks. **Do not expose the annotation API to the internet.** Profiles are not saved. Public hosting needs TLS, explicit allowed hosts, access design and a reviewed data-publication policy; a WSGI server alone does not establish production readiness.
 
 ## Data refresh and failure recovery
 
-`scripts/refresh.ps1` runs one bounded collection per enabled source, then prints health. No scheduled task has been installed. The script can be invoked by an external scheduler after choosing a suitable cadence; avoid overlapping runs and respect source limits.
+`scripts/refresh.ps1` runs one bounded collection per enabled source, then prints health. No scheduled task has been installed. The script can be invoked by an external scheduler after choosing a suitable cadence; the collector serializes runs with an OS-owned lock and skips successful Himalayas collections from the last 24 hours. Respect source limits.
 
 Failed pagination does not commit its batch. Earlier successful source runs remain available. Fetch runs record status and error type. A killed process can leave `running`; health reports unfinished runs. Inspect it before retrying. Idempotent posting identity prevents additional current records; new collection timestamps intentionally retain new observations. Missing source records are never silently expired.
 
@@ -48,11 +48,11 @@ No trained classifier is currently used by the dashboard. Enabling a model in th
 
 ## Container recipe
 
-Docker is not installed on the current machine, so this recipe has not been executed here.
+Docker is not installed on the current machine. The hosted CI container job builds the image and verifies synthetic India demo health/report responses; check the current Actions result before claiming success.
 
 ```powershell
-docker build -t roleradar:0.2 .
-docker run --rm -p 127.0.0.1:8765:8765 -v "${PWD}/data:/data" -e ROLERADAR_DATABASE=/data/roleradar-india.sqlite roleradar:0.2
+docker build -t roleradar:0.3 .
+docker run --rm -p 127.0.0.1:8765:8765 -v "${PWD}/data:/data" -e ROLERADAR_DATABASE=/data/roleradar-india.sqlite roleradar:0.3
 ```
 
 The image runs as a non-root user with a health check. Data must already exist in the mounted directory. Set `ROLERADAR_ALLOWED_HOSTS` to a comma-separated host allowlist for a reviewed deployment. Do not bind a public port or enable the local annotation file without a suitable security/access design.
@@ -64,3 +64,13 @@ No credentials are needed for the enabled public feeds. Errors are logged as eve
 ## No-terminal local launch
 
 Double-click `Open RoleRadar.cmd` at the project root. It uses the installed virtual environment and `jsi.launcher` to reuse or start the loopback India service, then opens the browser. Closing the launcher does not stop the server. Logs: `work/logs/launcher.log`. No scheduled task is installed. A foreign or occupied service on port 8765 is reported instead of overwritten.
+
+## Reliability checks in v0.3
+
+- `/api/live` is process liveness; `/api/health` is database readiness. Empty or unreadable usable data returns 503. Age and failed/unfinished fetches remain separate signals; they do not erase prior evidence.
+- `jsi quality` and `/api/quality` report India coverage, known/unknown expiry, original links, source/employer concentration and warnings. They are not a calibrated quality score.
+- Source expiry is versioned and enforced at report time. Unknown dates are not backfilled by guessing. Feed disappearance still never proves closure.
+- `jsi collect` honors the provider daily cache. `--force-refresh` exists for an explicitly permitted exception, not routine polling.
+- Collection locks are keyed to the database; annotation locks are keyed to the annotation file. OS ownership is released after a crash. The lock file intentionally remains; do not delete it while a writer runs.
+- WSGI logs correlate `X-Request-ID`, method, status, duration and byte count without document text or profile values. Review logs and fetch-run error types when an operation fails.
+- `python scripts/verify.py` produces reproducible software evidence. Human labels, source permissions and real user decisions remain separate release gates.

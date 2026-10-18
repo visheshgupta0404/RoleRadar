@@ -29,6 +29,9 @@ class Posting:
     location: str = "unknown"
     posted_at: str | None = None
     url: str = ""
+    expires_at: str | None = None
+    countries: tuple[str, ...] = ()
+    work_mode: str = "unknown"
 
     @classmethod
     def from_dict(cls, row: dict) -> "Posting":
@@ -45,6 +48,9 @@ class Posting:
         for key in required:
             if not isinstance(row.get(key), str) or not row[key].strip():
                 raise ValueError(f"{key} must be a nonempty string")
+            maximum = 2_000_000 if key == "description" else 2000
+            if len(row[key]) > maximum:
+                raise ValueError(f"{key} exceeds its length limit")
         location = row.get("location", "unknown")
         if not isinstance(location, str) or not location.strip():
             raise ValueError("location must be a nonempty string or omitted")
@@ -55,9 +61,23 @@ class Posting:
                 urlsplit(url).scheme not in ("https", "http")
                 or not urlsplit(url).hostname
                 or urlsplit(url).username
+                or any(c.isspace() or ord(c) < 32 for c in url)
             )
         ):
             raise ValueError("url must be an HTTP(S) source link without credentials")
+        countries = row.get("countries", [])
+        if (
+            not isinstance(countries, (list, tuple))
+            or len(countries) > 250
+            or any(
+                not isinstance(c, str) or not c.strip() or len(c) > 100
+                for c in countries
+            )
+        ):
+            raise ValueError("countries must be a bounded list of country labels")
+        work_mode = row.get("work_mode", "unknown")
+        if work_mode not in ("unknown", "remote", "hybrid", "onsite"):
+            raise ValueError("invalid work mode")
         return cls(
             **{key: row[key].strip() for key in required if key != "observed_at"},
             observed_at=timestamp(row["observed_at"]),
@@ -66,4 +86,9 @@ class Posting:
             if row.get("posted_at") is not None
             else None,
             url=url,
+            expires_at=timestamp(row["expires_at"])
+            if row.get("expires_at") is not None
+            else None,
+            countries=tuple(sorted({c.strip() for c in countries})),
+            work_mode=work_mode,
         )

@@ -30,3 +30,7 @@ Dedup begins with deterministic IDs/URLs and an exact title/company baseline. Fu
 ## India-first scope update
 
 The served product uses a separate India database and enforces explicit India country labels on the server. Default refresh collects remote Himalayas postings explicitly listing India; worldwide-only, unknown and timezone-only matches are excluded. Onsite/hybrid and representative fresher coverage remain acquisition gaps. The old overseas database/pilot are preserved for lineage, not used in India results.
+
+## Current delivery boundary — 19 October 2026
+
+The initial-slice and proposed warehouse sections above describe historical planning. Current implementation includes the guided product, warehouse exports and v0.3 reliability checks. RELEASE_STATUS.md and COMPLETION.md are the authoritative current completion criteria. Human evaluation, broader India coverage, user validation and hosted operations remain genuine external-evidence gates.

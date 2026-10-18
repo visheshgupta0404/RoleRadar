@@ -29,23 +29,43 @@ def connect(path: Path):
     try:
         db.execute("PRAGMA foreign_keys = ON")
         version = db.execute("PRAGMA user_version").fetchone()[0]
-        if version not in (0, 1, 2):
+        if version not in (0, 1, 2, 3):
             raise ValueError(f"unsupported database schema version: {version}")
-        db.executescript(SCHEMA)
-        if version < 2:
+        if version < 3:
+            # Acquire the write lock before checking again: concurrent first requests
+            # must not both attempt the same ALTER. All DDL commits atomically.
             with db:
-                db.execute(
-                    "ALTER TABLE posting_versions ADD COLUMN url TEXT NOT NULL DEFAULT ''"
-                )
-                db.execute("PRAGMA user_version = 2")
-        db.executescript("""
-            CREATE INDEX IF NOT EXISTS version_lookup ON posting_versions(source,source_id,observed_at);
-            CREATE TABLE IF NOT EXISTS fetch_runs (
-                id INTEGER PRIMARY KEY, source TEXT NOT NULL, started_at TEXT NOT NULL,
-                finished_at TEXT, status TEXT NOT NULL, records_received INTEGER NOT NULL DEFAULT 0,
-                observations_inserted INTEGER NOT NULL DEFAULT 0, error_type TEXT, query TEXT NOT NULL
-            );
-        """)
+                db.execute("BEGIN IMMEDIATE")
+                version = db.execute("PRAGMA user_version").fetchone()[0]
+                if version < 3:
+                    for statement in SCHEMA.split(";"):
+                        if statement.strip():
+                            db.execute(statement)
+                    if version < 2:
+                        db.execute(
+                            "ALTER TABLE posting_versions ADD COLUMN url TEXT NOT NULL DEFAULT ''"
+                        )
+                    db.execute(
+                        "CREATE INDEX IF NOT EXISTS version_lookup ON posting_versions(source,source_id,observed_at)"
+                    )
+                    db.execute("""CREATE TABLE IF NOT EXISTS fetch_runs (
+                        id INTEGER PRIMARY KEY, source TEXT NOT NULL, started_at TEXT NOT NULL,
+                        finished_at TEXT, status TEXT NOT NULL, records_received INTEGER NOT NULL DEFAULT 0,
+                        observations_inserted INTEGER NOT NULL DEFAULT 0, error_type TEXT, query TEXT NOT NULL
+                    )""")
+                    db.execute(
+                        "ALTER TABLE posting_versions ADD COLUMN expires_at TEXT"
+                    )
+                    db.execute(
+                        "ALTER TABLE posting_versions ADD COLUMN countries_json TEXT NOT NULL DEFAULT '[]'"
+                    )
+                    db.execute(
+                        "ALTER TABLE posting_versions ADD COLUMN work_mode TEXT NOT NULL DEFAULT 'unknown'"
+                    )
+                    db.execute(
+                        "ALTER TABLE fetch_runs ADD COLUMN metrics_json TEXT NOT NULL DEFAULT '{}'"
+                    )
+                    db.execute("PRAGMA user_version = 3")
         yield db
     finally:
         db.close()

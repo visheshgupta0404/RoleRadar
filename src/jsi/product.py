@@ -7,11 +7,11 @@ from pathlib import Path
 import re
 from .baseline import ALIASES
 from .connectors import SOURCES
-from .dedup import cluster
-from .extraction import TAXONOMY, extract_candidate, language_hint, seniority
+from .dedup import cluster, canonical
+from .extraction import TAXONOMY, VERSION, extract_candidate, language_hint, seniority
 from .pipeline import report
 from .storage import connect
-from .geography import is_india_location
+from .geography import india_evidence
 
 ROLES = {
     "data": r"\bdata\s+engineer(?:ing)?\b",
@@ -50,15 +50,14 @@ def dashboard(
         raise ValueError("unsupported language or requirement")
     if extractor not in ("baseline", "rules"):
         raise ValueError("unsupported extractor")
-    snapshot = report(database)
+    snapshot = report(database, include_expired=False)
     if market not in ("all", "india"):
         raise ValueError("unsupported market")
     all_postings = [
-        p
-        for p in snapshot["postings"]
-        if market == "all" or is_india_location(p["location"])
+        p for p in snapshot["postings"] if market == "all" or india_evidence(p)
     ]
     for posting in all_postings:
+        posting["geography_evidence"] = india_evidence(posting)
         posting["language"] = language_hint(posting["clean_text"])
         posting["seniority"] = seniority(posting["title"])
         if extractor == "rules":
@@ -117,6 +116,12 @@ def dashboard(
         }:
             classes.setdefault(skill, Counter())[category] += 1
     dates = [p["observed_at"] for p in selected]
+    expiry_known = sum(p["expires_at"] is not None for p in selected_records)
+    company_counts = Counter(
+        canonical(p["company"])
+        for p in selected
+        if canonical(p["company"]) not in ("unknown", "unknown employer", "")
+    )
     with connect(database) as db:
         runs = [
             dict(row)
@@ -137,12 +142,23 @@ def dashboard(
         if all_postings and all(p["source"] == "synthetic" for p in all_postings)
         else "supplied",
         "extractor": extractor,
+        "extractor_version": VERSION
+        if extractor == "rules"
+        else "dictionary-pilot-0.1",
         "extractor_status": "unevaluated candidate rules"
         if extractor == "rules"
         else "dictionary baseline",
         "coverage": {
             "posting_count": len(selected),
             "source_record_count": len(selected_records),
+            "source_expiry_known": expiry_known,
+            "source_expiry_unknown": len(selected_records) - expiry_known,
+            "employer_count": len(company_counts),
+            "largest_employer_share": round(
+                max(company_counts.values(), default=0) / len(selected), 4
+            )
+            if selected and company_counts
+            else None,
             "duplicates_consolidated": len(selected_records) - len(selected),
             "deduplication": "exact normalized company/title/location/text"
             if deduplicate
@@ -198,5 +214,6 @@ def dashboard(
             "The dictionary is limited; missing skills and extraction errors remain possible.",
             "Snapshot frequencies describe collected sources, not the entire market. Trend analysis is disabled.",
             "Source disappearance is not expiry. Exported reports include source text; respect applicable source terms.",
+            "Known source expiry dates are enforced. Unknown expiry dates do not establish that an ad is still open.",
         ],
     }

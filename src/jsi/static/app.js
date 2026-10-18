@@ -53,7 +53,7 @@ function evidence(){
     const categories=[...new Set(mentions.map(m=>m.negated?'explicitly negated':({required:'looks required',preferred:'looks preferred',mentioned:'mentioned in context',unclear:'requirement unclear'})[m.requirement_class]))];
     card.append(make('p',`Automatic reading: ${categories.join(' · ')||'no matching skills'}. Check the full description.`,'meta'));
     const full=make('details');full.append(make('summary','Read full description'),make('p',p.clean_text,'full-text'));card.append(full);
-    const links=make('div',undefined,'source-links');p.cluster_members.forEach((m,i)=>links.append(safeLink(m.url,`View original on ${m.source==='himalayas'?'Himalayas':m.source}${i?' · additional source':''} ↗`)));card.append(links,make('p',`Posted: ${date(p.posted_at)} · Collected: ${date(p.observed_at)}`,'meta'));el('evidence').append(card);
+    const links=make('div',undefined,'source-links');p.cluster_members.forEach((m,i)=>links.append(safeLink(m.url,`View original on ${m.source==='himalayas'?'Himalayas':m.source}${i?' · additional source':''} ↗`)));card.append(links,make('p',`Posted: ${date(p.posted_at)} · Collected: ${date(p.observed_at)} · Source expiry: ${p.expires_at?date(p.expires_at):'not provided'}`,'meta'));el('evidence').append(card);
   });el('more').hidden=postings.length<=pageSize;
 }
 function renderSkills(){
@@ -70,7 +70,7 @@ async function build(){
     el('report-context').textContent=`${levelName(state.filters.level)} · Your skills: ${known.size?[...known].map(skillName).join(', '):'starting from scratch'}.`;
     el('mode').textContent=state.mode==='synthetic'?'EXAMPLE ONLY · Fictional job ads. These are not real market findings.':`${state.coverage.posting_count} job ads in your report · Remote roles explicitly listing India. ${state.coverage.posting_count<30?'Small sample: use this to explore, not to draw market-wide conclusions.':''}`;
     el('empty').hidden=Boolean(state.postings.length);el('evidence-section').hidden=!state.postings.length;
-    el('next-help').hidden=!state.postings.length;el('coverage-detail').textContent=`${state.coverage.source_record_count} source records, grouped into ${state.coverage.posting_count} job ads after consolidating identical text. Last collected: ${date(state.coverage.observed_to)}. This sample does not cover all Indian jobs, onsite/hybrid work or fresher hiring.`;
+    el('next-help').hidden=!state.postings.length;el('coverage-detail').textContent=`${state.coverage.source_record_count} source records, grouped into ${state.coverage.posting_count} job ads after consolidating identical text. Last collected: ${date(state.coverage.observed_to)}. Source expiry dates are available for ${state.coverage.source_expiry_known} of ${state.coverage.source_record_count} records; known expired ads are excluded. This sample does not cover all Indian jobs, onsite/hybrid work or fresher hiring.`;
     el('freshness').textContent=state.coverage.observed_to&&Date.now()-new Date(state.coverage.observed_to).getTime()>48*3600000?'This sample is more than 48 hours old. Original listings may have changed.':'Original listings may have changed since collection. Check them before applying.';
     el('limitations').replaceChildren(...state.limitations.map(t=>make('li',t)));el('attribution').replaceChildren();state.source_attribution.forEach(s=>{const p=make('p');p.append(safeLink(s.attribution,`Data source: ${s.name}`));el('attribution').append(p);});
     el('workspace').hidden=false;renderRecommendations();renderSkills();evidence();el('export').disabled=false;

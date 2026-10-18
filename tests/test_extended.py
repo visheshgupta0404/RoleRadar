@@ -1,20 +1,16 @@
-from copy import deepcopy
-import json
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
 from urllib.error import URLError
 
-from src.jsi.connectors import collect, normalize, fetch_json
+from src.jsi.connectors import collect, fetch_json
 from src.jsi.dedup import cluster, candidates
-from src.jsi.evaluation import evaluate, text_hash
+from src.jsi.evaluation import text_hash
 from src.jsi.extraction import extract_candidate, language_hint, seniority
 from src.jsi.model import train, predict
 from src.jsi.operations import health, backup
 from src.jsi.pipeline import ingest, report
-from src.jsi.product import dashboard
-from src.jsi.storage import connect
 from src.jsi.web import create_app
 
 

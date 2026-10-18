@@ -9,12 +9,19 @@ import os
 from pathlib import Path
 import sqlite3
 import secrets
+import time
+import uuid
 from urllib.parse import parse_qs, urlsplit
 from .pipeline import ingest
 from .product import dashboard
 from .operations import health
 from .annotation import AnnotationStore, ConflictError
 from .extraction import TAXONOMY
+from .quality import quality
+from .locking import BusyError
+from . import __version__
+
+MAX_ANNOTATION_BODY = 100_000
 
 ASSETS = Path(__file__).parent / "static"
 FILES = {
@@ -38,13 +45,33 @@ HEADERS = [
 
 
 def dispatch(database: Path, path: str, query: str):
+    if path == "/api/live":
+        return (
+            200,
+            json.dumps(
+                {"product": "RoleRadar", "version": __version__, "status": "alive"}
+            ).encode(),
+            "application/json",
+        )
+    if path == "/api/quality":
+        try:
+            return 200, json.dumps(quality(database)).encode(), "application/json"
+        except (ValueError, sqlite3.Error, OSError):
+            return 503, b'{"error":"quality_unavailable"}', "application/json"
     if path in FILES:
         filename, mime = FILES[path]
         return 200, (ASSETS / filename).read_bytes(), mime
     if path == "/api/health":
-        state = health(database)
+        try:
+            state = health(database)
+        except (ValueError, OSError, sqlite3.Error):
+            return (
+                503,
+                b'{"status":"unavailable","reason":"database_unreadable"}',
+                "application/json",
+            )
         return (
-            (503 if state["status"] == "unavailable" else 200),
+            (503 if state["status"] in ("unavailable", "empty") else 200),
             json.dumps(state).encode(),
             "application/json",
         )
@@ -124,11 +151,23 @@ def create_app(database: Path, allowed_hosts=None, annotation_path: Path | None 
     csrf_token = secrets.token_urlsafe(32)
 
     def application(environ, start_response):
+        started = time.perf_counter()
+        request_id = uuid.uuid4().hex
         host = environ.get("HTTP_HOST", "").split(":")[0].lower()
         if host not in allowed_hosts:
             status, body, mime = (
                 403,
                 b'{"error":"host_not_allowed"}',
+                "application/json",
+            )
+        elif environ.get("REQUEST_METHOD") not in ("GET", "HEAD") and not (
+            environ.get("REQUEST_METHOD") == "POST"
+            and environ.get("PATH_INFO") == "/api/annotations"
+            and store is not None
+        ):
+            status, body, mime = (
+                405,
+                b'{"error":"method_not_allowed"}',
                 "application/json",
             )
         elif environ.get("PATH_INFO") == "/api/annotations" and store is not None:
@@ -149,7 +188,7 @@ def create_app(database: Path, allowed_hosts=None, annotation_path: Path | None 
                         raise PermissionError("invalid origin or token")
                     length = int(environ.get("CONTENT_LENGTH") or 0)
                     if (
-                        not 0 < length <= 100_000
+                        not 0 < length <= MAX_ANNOTATION_BODY
                         or environ.get("CONTENT_TYPE") != "application/json"
                     ):
                         raise ValueError("invalid body")
@@ -162,7 +201,7 @@ def create_app(database: Path, allowed_hosts=None, annotation_path: Path | None 
                     json.dumps(result).encode(),
                     "application/json",
                 )
-            except ConflictError:
+            except (ConflictError, BusyError):
                 status, body, mime = (
                     409,
                     b'{"error":"revision_conflict"}',
@@ -216,7 +255,20 @@ def create_app(database: Path, allowed_hosts=None, annotation_path: Path | None 
             + [
                 ("Content-Type", mime + "; charset=utf-8"),
                 ("Content-Length", str(len(body))),
+                ("X-Request-ID", request_id),
             ],
+        )
+        logging.info(
+            json.dumps(
+                {
+                    "event": "http_request",
+                    "request_id": request_id,
+                    "method": environ.get("REQUEST_METHOD"),
+                    "status": status,
+                    "duration_ms": round((time.perf_counter() - started) * 1000, 2),
+                    "response_bytes": len(body),
+                }
+            )
         )
         return [b"" if environ.get("REQUEST_METHOD") == "HEAD" else body]
 
@@ -224,6 +276,7 @@ def create_app(database: Path, allowed_hosts=None, annotation_path: Path | None 
 
 
 def main():
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--database",
@@ -246,7 +299,7 @@ def main():
     )
     args = parser.parse_args()
     if args.demo:
-        args.database = Path("data/roleradar-demo.sqlite")
+        args.database = args.database.parent / "roleradar-demo.sqlite"
         ingest(Path(__file__).parent / "fixtures" / "demo.json", args.database)
     elif not args.database.is_file():
         parser.error(
@@ -259,13 +312,15 @@ def main():
             ","
         )
         host = os.environ.get("ROLERADAR_BIND", "127.0.0.1")
+        if args.annotations and host not in ("127.0.0.1", "localhost", "::1"):
+            parser.error("the annotation workspace must bind to loopback only")
         print(f"RoleRadar WSGI: http://{host}:{args.port}", flush=True)
         serve(
             create_app(args.database, hosts, args.annotations),
             host=host,
             port=args.port,
             threads=4,
-            max_request_body_size=1024,
+            max_request_body_size=MAX_ANNOTATION_BODY,
         )
     else:
         with create_server(args.database, args.port) as server:

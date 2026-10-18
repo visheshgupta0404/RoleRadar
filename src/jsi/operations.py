@@ -16,6 +16,13 @@ def health(database: Path) -> dict:
         return {"status": "unavailable", "reason": "database_missing"}
     with connect(database) as db:
         postings = db.execute("SELECT COUNT(*) FROM postings").fetchone()[0]
+        now = datetime.now(timezone.utc).isoformat(timespec="microseconds")
+        servable = db.execute(
+            """SELECT COUNT(*) FROM posting_versions v JOIN postings p
+            ON v.source=p.source AND v.source_id=p.source_id AND v.observed_at=p.last_seen
+            WHERE v.expires_at IS NULL OR v.expires_at > ?""",
+            (now,),
+        ).fetchone()[0]
         latest = db.execute("SELECT MAX(last_seen) FROM postings").fetchone()[0]
         last_run = db.execute(
             "SELECT status,finished_at,error_type FROM fetch_runs ORDER BY id DESC LIMIT 1"
@@ -30,8 +37,9 @@ def health(database: Path) -> dict:
         else None
     )
     return {
-        "status": "ready" if postings else "empty",
+        "status": "ready" if servable else "empty",
         "postings": postings,
+        "unexpired_or_unknown_expiry": servable,
         "latest_observation": latest,
         "age_hours": round(age, 1) if age is not None else None,
         "stale": age is not None and age > 48,
@@ -85,9 +93,13 @@ def warehouse(database: Path, destination: Path) -> dict:
                     "posted_at",
                     "url",
                     "content_hash",
+                    "expires_at",
+                    "work_mode",
+                    "expiry_status",
                 )
             }
         )
+        postings[-1]["countries_json"] = json.dumps(posting["countries"])
         for mention in extract_candidate(
             posting["clean_text"], language_hint(posting["clean_text"])
         ):
@@ -109,14 +121,14 @@ def warehouse(database: Path, destination: Path) -> dict:
     # Explicit typed tables support empty results and avoid JSON type inference ambiguity.
     with duckdb.connect(str(destination / "analytics.duckdb")) as db:
         db.execute(
-            "CREATE TABLE postings(source VARCHAR,source_id VARCHAR,title VARCHAR,company VARCHAR,location VARCHAR,observed_at TIMESTAMPTZ,posted_at TIMESTAMPTZ,url VARCHAR,content_hash VARCHAR)"
+            "CREATE TABLE postings(source VARCHAR,source_id VARCHAR,title VARCHAR,company VARCHAR,location VARCHAR,observed_at TIMESTAMPTZ,posted_at TIMESTAMPTZ,url VARCHAR,content_hash VARCHAR,expires_at TIMESTAMPTZ,work_mode VARCHAR,expiry_status VARCHAR,countries_json VARCHAR)"
         )
         db.execute(
             "CREATE TABLE skill_mentions(posting_key VARCHAR,source VARCHAR,source_id VARCHAR,observed_at TIMESTAMPTZ,skill VARCHAR,start_offset INTEGER,end_offset INTEGER,requirement_class VARCHAR,negated BOOLEAN,evidence VARCHAR,extractor_version VARCHAR)"
         )
         if postings:
             db.executemany(
-                "INSERT INTO postings VALUES (?,?,?,?,?,?,?,?,?)",
+                "INSERT INTO postings VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 [list(row.values()) for row in postings],
             )
         if mentions:
@@ -132,7 +144,7 @@ def warehouse(database: Path, destination: Path) -> dict:
             target = str(destination / f"{name}.parquet").replace("'", "''")
             db.execute(f"COPY {name} TO '{target}' (FORMAT PARQUET)")
     manifest = {
-        "schema_version": 1,
+        "schema_version": 2,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "postings": len(postings),
         "skill_mentions": len(mentions),

@@ -5,15 +5,16 @@
 ## What works now
 
 - India-scoped public API collection from Himalayas (legacy JobTech/Remote OK adapters retained for later research), with bounded pagination/retries, source links and fetch-run status.
-- Validated canonical records, transactional SQLite staging, version history, late-arrival handling and repeat-import safety.
+- Validated canonical records, atomic SQLite migrations, version history, structured country/work-mode/expiry metadata, late-arrival handling and repeat-import safety.
 - Separate DE and AI/ML title cohorts, source/location/seniority/language filters and exact-text consolidation.
 - Original eight-skill baseline plus an expanded dictionary with conservative English requirement/negation rules.
 - Skill frequencies, co-occurrence, source evidence, self-reported profile comparison and JSON downloads.
 - A browser-based annotation workspace with exact spans, draft/history saving and concurrent-edit protection.
 - Extraction and duplicate-pair evaluation; a trainable JSON-based context classifier with training/holdout checks.
-- Typed DuckDB/Parquet export, database health/freshness checks, verified backup and optional Waitress serving.
+- Typed DuckDB/Parquet export, coverage/quality/readiness checks, verified backup/restore and optional Waitress serving.
+- OS-owned locks for collection and annotation writes, a daily provider-cache guard, HTTP integration tests, structured request logs and same-dataset extractor benchmarking.
 
-**Status:** usable local early product. No human gold annotations, measured real-data ML accuracy, production adoption or public deployment is claimed. Rules are estimates. The ML classifier is not active in the public report; it needs human development labels and held-out evaluation first. Trend reporting stays disabled until comparable historical coverage exists.
+**Status:** v0.3 local MVP with reliability checks. No human gold annotations, measured real-data ML accuracy, production adoption or public deployment is claimed. Rules are estimates. The ML classifier is not active in the public report; it needs human development labels and held-out evaluation first. Trend reporting stays disabled until comparable historical coverage exists.
 
 ## Quick start
 
@@ -44,7 +45,7 @@ This opens the existing local data, not a fresh fetch. The review workspace is h
 .\scripts\refresh.ps1
 ```
 
-The India database is `data/roleradar-india.sqlite`. Default collection uses Himalayas with `country=IN` and `exclude_worldwide=true`; run at most once per day because the provider caches daily. This is a single bounded refresh, not an installed recurring task. It records each source's outcome and returns nonzero if a source fails. Disappearance is never treated as confirmed expiry. Review [source decisions](docs/SOURCES.md) before adding data sources or changing how their text is used.
+The India database is `data/roleradar-india.sqlite`. Default collection uses Himalayas with `country=IN` and `exclude_worldwide=true`; run at most once per day because the provider caches daily. This is a single bounded refresh, not an installed recurring task. It records each source's outcome and returns nonzero if a source fails. Disappearance is never treated as confirmed expiry. The collector now enforces that daily cache guard and prevents overlapping writes. Review [source decisions](docs/SOURCES.md) before adding data sources or changing how their text is used.
 
 India collection on 18 October 2026: 87 relevant Himalayas records/groups: 31 DE and 56 AI/ML. All explicitly list India in source country restrictions; worldwide-only/unknown locations are excluded. This is remote-role coverage from one source, not a representative estimate of Indian hiring or fresher demand. The earlier 49-record overseas database is preserved separately and no longer served. English-likely is a heuristic, not a verified label. Counts change with filters and later collection.
 
@@ -80,6 +81,20 @@ Source code lives in `src/jsi`; tests in `tests`; synthetic examples in `example
 
 The first command demonstrates tooling on synthetic labels. The second intentionally refuses to score an unreviewed pilot. Never convert its empty labels into gold automatically. See [annotation instructions](docs/ANNOTATION_GUIDE.md) and [evaluation protocol](docs/EVALUATION.md).
 
+## Verify a release
+
+Install the serve, analytics and dev extras, plus Node.js for frontend checks. Run:
+
+```powershell
+.venv\Scripts\python scripts/verify.py
+.venv\Scripts\jsi --database data/roleradar-india.sqlite quality
+.venv\Scripts\jsi benchmark examples/annotations.synthetic.json
+```
+
+Verification writes a software-check report to `work/verification/latest.json` and fails if optional test prerequisites are missing and tests are skipped. Benchmark output above is synthetic only and intentionally cannot pass the human-evaluation release gate. GitHub Actions repeats the checks on Python 3.11–3.14, builds the package and smoke-tests a synthetic India demo in Docker. Current hosted results are visible in [Actions](https://github.com/visheshgupta0404/RoleRadar/actions).
+
+Known source expiry dates are enforced at report time. A bounded migration refresh enriched 86 of 87 current records with actual source expiry/country metadata. The older unobserved record remains unknown, and is not called closed merely because it was absent from a bounded sample.
+
 ## Why this supports your career
 
 | Area | Evidence you can develop |
@@ -99,5 +114,7 @@ The first command demonstrates tooling on synthetic labels. The second intention
 - [Operations and deployment](docs/OPERATIONS.md)
 - [Source register](docs/SOURCES.md)
 - [Current release status](docs/RELEASE_STATUS.md)
+- [Completion criteria and remaining evidence](docs/COMPLETION.md)
+- [HTTP API contracts](docs/API.md)
 
 The project can be run locally now. Human labels, user validation, historical coverage and hosting credentials are external inputs, not accomplishments software can invent.

@@ -9,7 +9,8 @@ from pathlib import Path
 import tempfile
 import threading
 
-from .evaluation import _validated, read_dataset
+from .evaluation import _validated
+from .locking import exclusive
 
 
 class ConflictError(ValueError):
@@ -22,10 +23,13 @@ class AnnotationStore:
         self.lock = threading.Lock()
 
     def read(self) -> dict:
-        data = read_dataset(self.path)
+        payload = self.path.read_bytes()
+        if len(payload) > 10_000_000:
+            raise ValueError("annotation input exceeds 10 MB")
+        data = json.loads(payload.decode("utf-8-sig"))
         if not isinstance(data.get("records"), list):
             raise ValueError("annotation file has no records")
-        digest = hashlib.sha256(self.path.read_bytes()).hexdigest()
+        digest = hashlib.sha256(payload).hexdigest()
         return {"dataset": data, "revision": digest}
 
     def save(self, payload: dict) -> dict:
@@ -35,7 +39,7 @@ class AnnotationStore:
             "changes",
         }:
             raise ValueError("invalid annotation request")
-        with self.lock:
+        with self.lock, exclusive(self.path.with_suffix(".annotation.lock")):
             current = self.read()
             if payload["revision"] != current["revision"]:
                 raise ConflictError("annotations changed; reload before saving")

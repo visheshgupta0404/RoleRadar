@@ -26,3 +26,8 @@ Current commands also support `--extractor rules` and `--extractor ml --model <p
 ## India launch pilot
 
 Use `data/annotations/india-development-pilot.json`: 30 unreviewed India-scoped DE postings, from remote roles explicitly listing India. This supersedes the overseas pilot for the India product. It is a development sample, not a stratified national cohort. Freeze guidance after review and acquire an independent India holdout before making accuracy claims.
+
+
+## Reproducible comparison in v0.3
+
+`jsi benchmark reviewed.json --split test [--model models/context.json]` compares baseline/rules/optional ML on the same split, records a dataset SHA-256 fingerprint, label provenance, requirement-class balance and elapsed time, and preserves each extractor's errors and metrics. It never activates a model automatically. Synthetic/development comparisons or fewer than 30 holdout examples block release review; 30 is a minimum review floor, not proof of statistical power. Inspect sampling, source, language and error patterns before choosing a method. A larger dictionary changes presence coverage independently of learned requirement classification.

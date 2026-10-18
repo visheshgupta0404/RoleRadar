@@ -14,7 +14,9 @@ from .dedup import candidates
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--database", type=Path, default=Path("data/roleradar-india.sqlite"))
+    parser.add_argument(
+        "--database", type=Path, default=Path("data/roleradar-india.sqlite")
+    )
     sub = parser.add_subparsers(dest="command", required=True)
     importer = sub.add_parser(
         "import", help="import supplied postings you have permission to process"
@@ -39,6 +41,13 @@ def main() -> int:
         "--extractor", choices=("baseline", "rules", "ml"), default="baseline"
     )
     scorer.add_argument("--model", type=Path)
+    comparison = sub.add_parser(
+        "benchmark",
+        help="compare extractors on the same reviewed split with provenance and timing",
+    )
+    comparison.add_argument("input", type=Path)
+    comparison.add_argument("--split", choices=("development", "test"), default="test")
+    comparison.add_argument("--model", type=Path)
     collector = sub.add_parser(
         "collect", help="bounded collection from reviewed public API sources"
     )
@@ -46,6 +55,11 @@ def main() -> int:
         "--source", choices=("himalayas", "jobtech", "remoteok"), default="himalayas"
     )
     collector.add_argument("--pages", type=int, default=2)
+    collector.add_argument(
+        "--force-refresh",
+        action="store_true",
+        help="bypass the daily cache only when the provider permits it",
+    )
     sub.add_parser(
         "duplicate-candidates",
         help="review-only lexical duplicate candidates; no auto-merge",
@@ -66,6 +80,10 @@ def main() -> int:
     pairs_cmd.add_argument("input", type=Path)
     pairs_cmd.add_argument("--threshold", type=float, default=0.7)
     sub.add_parser("health", help="freshness, latest fetch and database availability")
+    sub.add_parser(
+        "quality",
+        help="India coverage, expiry completeness and source/employer concentration",
+    )
     backup_cmd = sub.add_parser("backup", help="create a consistent new SQLite backup")
     backup_cmd.add_argument("output", type=Path)
     warehouse_cmd = sub.add_parser(
@@ -91,8 +109,22 @@ def main() -> int:
                 args.extractor,
                 load(args.model) if args.model else None,
             )
+        elif args.command == "benchmark":
+            from .benchmark import benchmark
+            from .model import load
+
+            result = benchmark(
+                read_dataset(args.input),
+                args.split,
+                load(args.model) if args.model else None,
+            )
         elif args.command == "collect":
-            result = collect(args.database, args.source, args.pages)
+            result = collect(
+                args.database,
+                args.source,
+                args.pages,
+                respect_cache=not args.force_refresh,
+            )
         elif args.command == "duplicate-candidates":
             result = {
                 "candidates": candidates(report(args.database)["postings"]),
@@ -110,6 +142,10 @@ def main() -> int:
                 "training_records": artifact["training_records"],
                 "label_provenance": artifact["label_provenance"],
             }
+        elif args.command == "quality":
+            from .quality import quality
+
+            result = quality(args.database)
         elif args.command in ("health", "backup", "warehouse"):
             from .operations import health, backup, warehouse
 

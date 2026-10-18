@@ -11,13 +11,37 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-      - run: python -m pip install -e ".[serve,analytics]"
-      - run: python -m unittest discover -s tests -v
+      - run: python -m pip install -e ".[serve,analytics,dev]"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node tests/frontend-insights.cjs
-      - run: node --check src/jsi/static/app.js
+      - run: python scripts/verify.py --output work/verification/ci.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verification-python-${{ matrix.python }}
+          path: work/verification/ci.json
       - run: jsi --database data/demo.sqlite import examples/postings.synthetic.json
       - run: jsi --database data/demo.sqlite report
       - run: jsi evaluate examples/annotations.synthetic.json
+      - run: python -m pip wheel --no-deps . --wheel-dir dist
+  container:
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t roleradar:ci .
+      - run: docker run -d --name roleradar-smoke -p 127.0.0.1:8765:8765 roleradar:ci roleradar --demo --production
+      - name: Verify container health and India demo API
+        run: |
+          curl --fail --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:8765/api/health
+          python - <<'PY'
+          import json, urllib.request
+          with urllib.request.urlopen('http://127.0.0.1:8765/api/report?role=data') as response:
+              report = json.load(response)
+          assert report['market'] == 'india'
+          assert report['mode'] == 'synthetic'
+          assert report['coverage']['posting_count'] == 6
+          PY
+      - if: always()
+        run: docker logs roleradar-smoke; docker rm -f roleradar-smoke

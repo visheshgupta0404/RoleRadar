@@ -12,7 +12,6 @@ from pathlib import Path
 from statistics import mean
 
 from .baseline import ALIASES, TAXONOMY_VERSION, extract
-from .pipeline import report
 
 LABEL_CLASSES = {"required", "preferred", "mentioned", "unclear"}
 

@@ -45,3 +45,8 @@ Collection: four bounded DE/ML/AI keyword queries, two pages each for the initia
 Observed: 87 relevant records, 31 DE and 56 ML/AI; all displayed as Remote, India based on explicit locationRestrictions. Initial source sample only, not all India jobs. Source expiry is used to omit already-expired incoming records; old ingested records are not automatically declared closed on feed disappearance. Refresh at most daily.
 
 Legacy JobTech/Remote OK data and adapters are retained separately. Neither is used by the India default refresh. Arbeitnow remains disabled. JobsForce India was investigated via its official OpenAPI document but not adopted: retention/redisplay terms and cohort coverage need review. No paid API or credentials are currently required.
+
+
+## Metadata migration refresh — 19 October 2026
+
+A single bounded extra refresh was used to capture newly retained expiry/country metadata rather than infer it from old display labels. Eight requests retrieved 160 results, 110 relevant occurrences and 86 unique source IDs after removing 24 query overlaps. The historical/current store still has 87 source IDs: the one not reobserved is not declared closed. Routine refreshes now enforce the daily cache guard, verified by a following cached/no-network result. No new source or paid access was added.

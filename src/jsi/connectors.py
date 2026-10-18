@@ -13,6 +13,7 @@ from urllib.request import Request, urlopen
 from .contracts import timestamp
 from .pipeline import ingest_rows
 from .storage import connect
+from .locking import exclusive
 
 SOURCES = {
     "himalayas": {
@@ -49,7 +50,7 @@ def fetch_json(url: str, attempts: int = 3):
                 Request(
                     url,
                     headers={
-                        "User-Agent": "RoleRadar/0.2 personal-research",
+                        "User-Agent": "RoleRadar/0.3 personal-research",
                         "Accept": "application/json",
                     },
                 ),
@@ -142,6 +143,13 @@ def normalize(source: str, payload, observed_at: str) -> list[dict]:
                     if isinstance(posted, (int, float))
                     else None,
                     "url": row.get("applicationLink") or identity,
+                    "expires_at": datetime.fromtimestamp(
+                        expiry, timezone.utc
+                    ).isoformat()
+                    if type(expiry) in (int, float)
+                    else None,
+                    "countries": countries,
+                    "work_mode": "remote",
                 }
             )
         return rows
@@ -204,8 +212,40 @@ def normalize(source: str, payload, observed_at: str) -> list[dict]:
 
 
 def collect(
-    database: Path, source: str = "himalayas", pages: int = 2, fetcher=fetch_json
+    database: Path,
+    source: str = "himalayas",
+    pages: int = 2,
+    fetcher=fetch_json,
+    *,
+    respect_cache: bool = True,
 ) -> dict:
+    if source not in SOURCES or not 1 <= pages <= 5:
+        raise ValueError("unknown source or invalid page limit (1–5)")
+    with exclusive(database.with_suffix(".collect.lock")):
+        if respect_cache and source == "himalayas":
+            with connect(database) as db:
+                previous = db.execute(
+                    "SELECT finished_at FROM fetch_runs WHERE source=? AND status='success' ORDER BY id DESC LIMIT 1",
+                    (source,),
+                ).fetchone()
+            if (
+                previous
+                and (
+                    datetime.now(timezone.utc)
+                    - datetime.fromisoformat(previous["finished_at"])
+                ).total_seconds()
+                < 86400
+            ):
+                return {
+                    "status": "cached",
+                    "source": source,
+                    "reason": "provider_daily_cache",
+                    "fetched": False,
+                }
+        return _collect(database, source, pages, fetcher)
+
+
+def _collect(database: Path, source: str, pages: int, fetcher) -> dict:
     if source not in SOURCES or not 1 <= pages <= 5:
         raise ValueError("unknown source or invalid page limit (1–5)")
     started = datetime.now(timezone.utc).isoformat(timespec="microseconds")
@@ -223,7 +263,9 @@ def collect(
                 else "latest API feed",
             ),
         ).lastrowid
-    rows, pages_read = [], 0
+    rows, pages_read, received = [], 0, 0
+    started_clock = time.perf_counter()
+    metrics = {"page_limit_per_query": pages, "bounded_sample": True}
     try:
         requests = [(None, page) for page in range(pages if source == "jobtech" else 1)]
         if source == "himalayas":
@@ -258,6 +300,13 @@ def collect(
                 # Search is candidate retrieval; title matching applies after retrieval.
                 url += "?" + urlencode({"q": query, "limit": 100, "offset": page * 100})
             payload = fetcher(url)
+            received += (
+                len(payload.get("jobs", []))
+                if source == "himalayas"
+                else len(payload.get("hits", []))
+                if source == "jobtech"
+                else max(0, len(payload) - 1)
+            )
             rows.extend(normalize(source, payload, started))
             pages_read += 1
             if source == "himalayas" and len(payload["jobs"]) < payload.get(
@@ -280,13 +329,21 @@ def collect(
             if unique
             else {"records_received": 0, "observations_inserted": 0}
         )
+        metrics.update(
+            pages_read=pages_read,
+            retrieved_records=received,
+            relevant_occurrences=len(rows),
+            query_overlap_removed=len(rows) - len(unique),
+            duration_seconds=round(time.perf_counter() - started_clock, 3),
+        )
         with connect(database) as db, db:
             db.execute(
-                "UPDATE fetch_runs SET finished_at=?, status='success', records_received=?, observations_inserted=? WHERE id=?",
+                "UPDATE fetch_runs SET finished_at=?, status='success', records_received=?, observations_inserted=?,metrics_json=? WHERE id=?",
                 (
                     datetime.now(timezone.utc).isoformat(),
                     result["records_received"],
                     result["observations_inserted"],
+                    json.dumps(metrics),
                     run_id,
                 ),
             )
@@ -295,12 +352,23 @@ def collect(
             "run_id": run_id,
             "pages_read": pages_read,
             "status": "success",
+            "coverage": metrics,
             **result,
         }
     except Exception as exc:
+        metrics.update(
+            pages_read=pages_read,
+            retrieved_records=received,
+            duration_seconds=round(time.perf_counter() - started_clock, 3),
+        )
         with connect(database) as db, db:
             db.execute(
-                "UPDATE fetch_runs SET finished_at=?,status='failed',error_type=? WHERE id=?",
-                (datetime.now(timezone.utc).isoformat(), type(exc).__name__, run_id),
+                "UPDATE fetch_runs SET finished_at=?,status='failed',error_type=?,metrics_json=? WHERE id=?",
+                (
+                    datetime.now(timezone.utc).isoformat(),
+                    type(exc).__name__,
+                    json.dumps(metrics),
+                    run_id,
+                ),
             )
         raise

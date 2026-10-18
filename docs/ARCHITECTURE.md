@@ -37,3 +37,7 @@ The later API layer will call application services rather than SQL from the UI. 
 ## Verification and limitations
 
 Integration tests cover reruns, late arrivals, transaction rollback, invalid inputs, evidence offsets, and absent databases. These demonstrate software behavior only, not extraction accuracy. Automated CI is configured, not yet executed on GitHub. Fifteen software tests pass locally; browser visual QA timed out and remains unverified. Cross-source dedup, human annotation, ML comparisons, migration tooling beyond schema v1, backup/restore operations, warehouse exports and deployment remain future milestones.
+
+## v0.3 reliability increment
+
+SQLite schema v3 atomically migrates older data and versions source expiry, countries and work mode with the text. Provider collection uses an OS-owned per-database lock, a daily cache guard and bounded sampling metrics. Annotation reads hash the same immutable byte snapshot they parse, and cross-process locks protect compare-and-swap writes. Reports exclude known expired ads and expose unknown expiry without inferring closure. Quality/readiness/liveness are separate endpoints. Warehouse schema v2 includes the new provenance fields. Benchmark artifacts preserve dataset identity and distinguish software demonstrations from human accuracy evidence.
