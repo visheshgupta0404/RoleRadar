@@ -2,7 +2,19 @@
 
 Status: tooling implemented; no human gold labels or measured extraction accuracy yet.
 
-## Prepare
+## Review the prepared India pilot
+
+The local file `data/annotations/india-development-pilot.json` contains 30 unreviewed India DE examples. Launch RoleRadar and open http://127.0.0.1:8765/annotate . This research workspace is separate from the normal job-seeker report.
+
+1. Review the first five examples to check the instructions and measure actual time. Enter a reviewer identifier and keep the split as development.
+2. Read the whole description. Highlight a skill mention, or locate its exact text with **Use next match**. Choose its canonical ID and requirement class, then add the label. Repeat for every mention, including repeated occurrences.
+3. Required means explicitly essential; preferred means optional/nice-to-have; mentioned means context or a technology-stack reference; unclear means insufficient or conflicting context. Record explicit negation separately.
+4. Check the suggested cluster ID: exact-text grouping does not establish a verified job family. Keep near-duplicate/repost families in one split.
+5. Record time and ambiguity notes, confirm actual human review and save. A saved draft without confirmation remains unreviewed. Source text is immutable and saved revisions are retained.
+
+Refine guidance after the five-example pilot if necessary, then finish the development set before scoring/training. Acquire a separate India holdout after freezing the guidance; the unused 31st DE posting is not an adequately sized independent test set.
+
+## Prepare a separate dataset
 
 Import only data you are permitted to retain/process. The synthetic demo is available for learning the workflow.
 
@@ -11,7 +23,7 @@ python -m src.jsi.cli --database data/demo.sqlite import examples/postings.synth
 python -m src.jsi.cli --database data/demo.sqlite prepare-annotations --limit 30 --output data/annotations/pilot.json
 ```
 
-This exports at most 30 latest source postings in deterministic source/ID order. It is not stratified sampling. Review selection for source, role, language, seniority and length before using a real pilot. An existing output file is never overwritten.
+This exports at most 30 latest exact-text posting groups in deterministic source/ID order. It is not stratified sampling. Review selection for source, role, language, seniority and length before using a real pilot. An existing output file is never overwritten.
 
 ## Label
 
@@ -37,7 +49,7 @@ Add one label per skill mention:
 }
 ```
 
-Start is inclusive; end is exclusive. Evidence must exactly equal the selected substring. Label aliases consistently using canonical IDs. Skills outside the eight-skill dictionary may be labeled with additional canonical IDs; the scorer will report the coverage gap rather than silently ignore them. This is not a complete taxonomy or automated annotation editor yet.
+Start is inclusive; end is exclusive. Evidence must exactly equal the selected substring. Label aliases consistently using canonical IDs. The browser editor offers expanded dictionary IDs for naming, without generating gold spans. Additional IDs may be labeled; the scorer reports coverage gaps rather than silently ignoring them. The taxonomy remains incomplete.
 
 Requirement classes: `required`, `preferred`, `mentioned`, `unclear`. Negated skills cannot be required. Label presence separately from requirement status. Follow EVALUATION.md for context, ambiguity and second-pass review.
 
