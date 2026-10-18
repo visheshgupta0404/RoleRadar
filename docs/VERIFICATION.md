@@ -54,3 +54,5 @@ A person must review the development pilot. Open the local annotation workspace 
 - Migration refresh: 160 retrieved results, 110 relevant occurrences, 24 query-overlap IDs removed, 86 accepted observations; 86 of 87 current records now have expiry/country metadata. The remaining historical record is explicitly unknown and never marked closed merely because it was not reobserved.
 - Browser smoke: 31 DE ads, Python/SQL profile, evidence, clear expiry-completeness notice and no console errors. The earlier browser workflow checks still apply; no new ML accuracy or nationwide data claim is made.
 - Previous hosted run for 9cae255 succeeded. Current release CI must be checked on GitHub Actions: Python 3.11–3.14, package builds and a synthetic India container smoke. No container success is inferred from the YAML alone.
+
+Hosted v0.3 run 654bdb8 passed all four Python/package jobs. The image built, but the container smoke probe encountered a connection reset during startup before the service listened. Its readiness probe now retries transient connection errors within a bounded 30-second window; the following hosted run is the verification for this fix.
