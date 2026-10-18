@@ -1,0 +1,25 @@
+{
+  "reviewed_on": "2026-10-19",
+  "source": "JobsForce India",
+  "official_terms": "https://jobsforceindia.com/terms-of-service",
+  "official_spec": "https://jobsforceindia.com/openapi.json",
+  "method": "One first-page sample per query, 20 results each; no descriptions retained. Search repeated once to inspect fallback notes, not an exhaustive source audit.",
+  "queries": [
+    {
+      "query": "data engineer",
+      "sample_size": 20,
+      "strict_role_title_matches": 0
+    },
+    {
+      "query": "machine learning engineer",
+      "sample_size": 20,
+      "strict_role_title_matches": 0
+    }
+  ],
+  "provider_note": "No job has every word, so these match some of the words.",
+  "sample_hiring_types": [
+    "agency"
+  ],
+  "decision": "not_added_to_launch_feed; query results did not meet target-role relevance in this bounded sample",
+  "limitation": "Does not establish absence of all relevant roles or evaluate every listing. No inference that these ads are fraudulent; no employer identity invented."
+}

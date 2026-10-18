@@ -50,3 +50,8 @@ Legacy JobTech/Remote OK data and adapters are retained separately. Neither is u
 ## Metadata migration refresh — 19 October 2026
 
 A single bounded extra refresh was used to capture newly retained expiry/country metadata rather than infer it from old display labels. Eight requests retrieved 160 results, 110 relevant occurrences and 86 unique source IDs after removing 24 query overlaps. The historical/current store still has 87 source IDs: the one not reobserved is not declared closed. Routine refreshes now enforce the daily cache guard, verified by a following cached/no-network result. No new source or paid access was added.
+
+
+## Additional India source feasibility — 19 October 2026
+
+JobsForce India's official public API and terms were reviewed: https://jobsforceindia.com/terms-of-service and https://jobsforceindia.com/openapi.json . Two 20-result first-page samples for DE and ML engineer queries returned only fallback word matches and zero titles satisfying the launch role rule. The sample listed agency hiring; employer identities were not guessed. The source was not added merely to increase the connector count. This is a bounded relevance audit, not a finding that no relevant jobs exist or that the listings are fraudulent. Aggregate evidence is in `audit/india-source-audit-2026-10-19.json`; no job-description corpus was retained.

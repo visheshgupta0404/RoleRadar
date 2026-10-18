@@ -56,3 +56,6 @@ A person must review the development pilot. Open the local annotation workspace 
 - Previous hosted run for 9cae255 succeeded. Current release CI must be checked on GitHub Actions: Python 3.11–3.14, package builds and a synthetic India container smoke. No container success is inferred from the YAML alone.
 
 Hosted v0.3 run 654bdb8 passed all four Python/package jobs. The image built, but the container smoke probe encountered a connection reset during startup before the service listened. Its readiness probe now retries transient connection errors within a bounded 30-second window; the following hosted run is the verification for this fix.
+
+
+The corrected functional release **3970bcc** passed all hosted checks: Python 3.11, 3.12, 3.13 and 3.14 verification/package jobs plus Docker build, readiness and India synthetic report assertions. Evidence: https://github.com/visheshgupta0404/RoleRadar/actions/runs/39157182158 . No claim of public deployment or real-data ML accuracy follows from that CI result. The final live-browser check showed 30 of 31 DE records with retained source expiry, no console errors, and no horizontal overflow at 390x844 (375 CSS-pixel content and viewport).

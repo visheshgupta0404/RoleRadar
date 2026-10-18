@@ -11,7 +11,7 @@ Updated 19 October 2026. Working local India-first MVP; not a validated ML produ
 - Real Waitress HTTP test accepts a 4,000-character draft note, rejects an oversized body and leaves the synthetic review unreviewed. The local research API cannot bind publicly through the CLI.
 - Dictionary/rules/classifier evaluation, provenance/overlap guards and a reproducible extractor benchmark; synthetic benchmarks remain blocked for real-model release review.
 - Typed India warehouse, online backup and a successful 87-record restore drill. Optional DuckDB/serve checks are installed locally.
-- 63 Python tests, frontend calculation checks, lint/format and a release-check script. Hosted Python 3.11–3.14, wheel and Docker smoke results are authoritative in GitHub Actions for the current commit, not assumed from configuration.
+- 63 Python tests, frontend calculation checks, lint/format and a release-check script. Functional release 3970bcc passed hosted Python 3.11–3.14 verification/package jobs and the Docker readiness/India demo smoke; see https://github.com/visheshgupta0404/RoleRadar/actions/runs/39157182158 .
 
 ## Data evidence
 
@@ -23,6 +23,6 @@ The existing India sample contains 87 source records: 31 DE and 56 ML/AI, remote
 2. More permitted Indian onsite/hybrid and early-career sources; currently no national representativeness claim.
 3. Actual user walkthroughs and documented useful decisions.
 4. Comparable historical data before trends; no fabricated 90-day chart.
-5. Hosting/access choices, TLS, monitoring and restore verification on that host before public production claims. Docker is tested in hosted CI because it is not installed locally; check the current run outcome.
+5. Hosting/access choices, TLS, monitoring and restore verification on that host before public production claims. Docker passed hosted CI for the functional release; it is not installed locally.
 
 See COMPLETION.md for acceptance criteria and API.md / OPERATIONS.md for contracts and runbooks.
