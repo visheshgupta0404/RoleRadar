@@ -1,0 +1,103 @@
+# RoleRadar
+
+**India-first, evidence-backed job skill intelligence.** Discover recurring skills, inspect the original context, and compare a selected job cohort with your own skill list.
+
+## What works now
+
+- India-scoped public API collection from Himalayas (legacy JobTech/Remote OK adapters retained for later research), with bounded pagination/retries, source links and fetch-run status.
+- Validated canonical records, transactional SQLite staging, version history, late-arrival handling and repeat-import safety.
+- Separate DE and AI/ML title cohorts, source/location/seniority/language filters and exact-text consolidation.
+- Original eight-skill baseline plus an expanded dictionary with conservative English requirement/negation rules.
+- Skill frequencies, co-occurrence, source evidence, self-reported profile comparison and JSON downloads.
+- A browser-based annotation workspace with exact spans, draft/history saving and concurrent-edit protection.
+- Extraction and duplicate-pair evaluation; a trainable JSON-based context classifier with training/holdout checks.
+- Typed DuckDB/Parquet export, database health/freshness checks, verified backup and optional Waitress serving.
+
+**Status:** usable local early product. No human gold annotations, measured real-data ML accuracy, production adoption or public deployment is claimed. Rules are estimates. The ML classifier is not active in the public report; it needs human development labels and held-out evaluation first. Trend reporting stays disabled until comparable historical coverage exists.
+
+## Quick start
+
+From `C:\Projects\RoleRadar`, Python 3.11+:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install -e ".[serve,analytics,dev]"
+.venv\Scripts\python -m unittest discover -s tests -v
+.venv\Scripts\roleradar --demo --production
+```
+
+Open http://127.0.0.1:8765. Demo postings are fictional and labeled accordingly. Stop the server with Ctrl+C.
+
+To open the app without terminal commands, double-click **Open RoleRadar.cmd** in this project folder. It starts the local India server when needed, reuses an existing instance, and opens your browser. No account or annotation work is needed to use the report.
+
+For a terminal-based start:
+
+```powershell
+.\scripts\start.ps1
+```
+
+This opens the existing local data, not a fresh fetch. The review workspace is http://127.0.0.1:8765/annotate. It contains 30 unreviewed India-scoped DE examples. The earlier overseas pilot is archived and must not be labeled for this India launch. You must perform the human annotation yourself before a genuine accuracy claim is possible.
+
+## Refresh data deliberately
+
+```powershell
+.\scripts\refresh.ps1
+```
+
+The India database is `data/roleradar-india.sqlite`. Default collection uses Himalayas with `country=IN` and `exclude_worldwide=true`; run at most once per day because the provider caches daily. This is a single bounded refresh, not an installed recurring task. It records each source's outcome and returns nonzero if a source fails. Disappearance is never treated as confirmed expiry. Review [source decisions](docs/SOURCES.md) before adding data sources or changing how their text is used.
+
+India collection on 18 October 2026: 87 relevant Himalayas records/groups: 31 DE and 56 AI/ML. All explicitly list India in source country restrictions; worldwide-only/unknown locations are excluded. This is remote-role coverage from one source, not a representative estimate of Indian hiring or fresher demand. The earlier 49-record overseas database is preserved separately and no longer served. English-likely is a heuristic, not a verified label. Counts change with filters and later collection.
+
+## User experience
+
+1. Choose data engineering or AI/ML, then choose which experience-level titles to include.
+2. Select the skills you already know, or leave them empty to see a starting point.
+3. Select **Build my report**. Open **Why this skill?** on a suggestion, inspect the job evidence, and save the readable report if useful.
+
+Suggestions put Python/SQL foundations first when present, then sort remaining skills by non-negated posting mentions. This is a transparent exploration rule, not a trained recommendation model. Profile selections stay in memory and update the report immediately; changing the target hides old results until rebuilt. Empty cohorts stay empty until the user explicitly broadens experience levels. The research annotation workspace is separate from the job-seeker flow.
+
+Requirement labels show rule estimates; they do not certify that a skill is essential. Exact text groups estimate duplicates, not the number of open vacancies. Unspecified seniority is not entry level, and remote does not imply worldwide eligibility. India launch scope is geographic availability, not nationality: listings must explicitly include India; every candidate must still verify their own eligibility.
+
+## Architecture
+
+```text
+Public feeds / permitted imports
+  -> canonical contracts -> normalization -> transactional versioned staging
+  -> exact-text groups + review-only TF-IDF duplicate candidates
+  -> dictionary/rule extraction -> cohort analytics -> read API -> web interface
+                              -> DuckDB / Parquet
+Human review -> development/test labels -> baseline/rules/ML evaluation
+```
+
+Source code lives in `src/jsi`; tests in `tests`; synthetic examples in `examples`; documentation in `docs`; operational scripts in `scripts`. Generated databases, model artifacts, raw annotations, virtual environments and work files are ignored by Git. The approved integrated-lens wordmark is `src/jsi/static/roleradar-logo.svg`.
+
+## Evaluate honestly
+
+```powershell
+.venv\Scripts\jsi evaluate examples/annotations.synthetic.json
+.venv\Scripts\jsi evaluate data/annotations/india-development-pilot.json --split development --extractor rules
+```
+
+The first command demonstrates tooling on synthetic labels. The second intentionally refuses to score an unreviewed pilot. Never convert its empty labels into gold automatically. See [annotation instructions](docs/ANNOTATION_GUIDE.md) and [evaluation protocol](docs/EVALUATION.md).
+
+## Why this supports your career
+
+| Area | Evidence you can develop |
+|---|---|
+| Data engineering | API ingestion, data contracts, incremental observations, SQL modeling, lineage, Parquet export and failure recovery |
+| ML engineering | Annotation design, fair baselines, entity resolution, context classification, leakage controls and error analysis |
+| Backend / operations | API boundaries, safe configuration, packaged commands, health checks, backup, tests and serving |
+| Frontend / product | Accessible filters, honest loading/empty/error states, traceable evidence and feedback-driven decisions |
+| Interviews | Explain measured results, tradeoffs and failures; do not claim employment guarantees or unmeasured business impact |
+
+## Documentation
+
+- [Product and audience](docs/PRODUCT.md)
+- [Architecture and contracts](docs/ARCHITECTURE.md)
+- [Human annotation workflow](docs/ANNOTATION_GUIDE.md)
+- [Evaluation protocol](docs/EVALUATION.md)
+- [Operations and deployment](docs/OPERATIONS.md)
+- [Source register](docs/SOURCES.md)
+- [Current release status](docs/RELEASE_STATUS.md)
+
+The project can be run locally now. Human labels, user validation, historical coverage and hosting credentials are external inputs, not accomplishments software can invent.
