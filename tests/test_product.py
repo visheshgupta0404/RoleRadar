@@ -8,9 +8,37 @@ import unittest
 from src.jsi.pipeline import ingest
 from src.jsi.product import dashboard
 from src.jsi.web import create_server
+from src.jsi.extraction import SKILL_CATEGORY, SKILL_GROUPS, TAXONOMY, extract_candidate
 
 
 class ProductTests(unittest.TestCase):
+    def test_catalog_categories_are_complete_and_distinct(self):
+        grouped = [
+            skill for skills in SKILL_GROUPS.values() for skill in skills.split()
+        ]
+        self.assertEqual(len(grouped), len(set(grouped)))
+        self.assertEqual(set(grouped), set(TAXONOMY))
+        self.assertEqual(SKILL_CATEGORY["sql"], "Query languages")
+        self.assertEqual(SKILL_CATEGORY["postgresql"], "Databases & storage")
+        self.assertEqual(SKILL_CATEGORY["pytorch"], "Libraries & frameworks")
+
+    def test_c_family_mentions_do_not_overlap(self):
+        text = r"Required: C, C++, C# and Python. Not abc, c, C:\data or Objective-C++."
+        mentions = extract_candidate(text)
+        self.assertEqual(
+            [(m["skill"], m["evidence"]) for m in mentions],
+            [
+                ("c", "C"),
+                ("cpp", "C++"),
+                ("csharp", "C#"),
+                ("python", "Python"),
+                ("cpp", "C++"),
+            ],
+        )
+        self.assertFalse(extract_candidate("C++17 C#12 csharp cpp"))
+        self.assertFalse(extract_candidate(r"C:\data C:/data"))
+        self.assertEqual([m["skill"] for m in extract_candidate("C/C++")], ["c", "cpp"])
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
@@ -23,6 +51,13 @@ class ProductTests(unittest.TestCase):
         self.assertEqual(result["mode"], "synthetic")
         self.assertEqual(dashboard(self.db, "ml")["coverage"]["posting_count"], 2)
         self.assertEqual(dashboard(self.db, "data")["coverage"]["posting_count"], 6)
+
+    def test_served_catalog_supports_category_and_alias_search(self):
+        for extractor in ("rules", "baseline"):
+            catalog = dashboard(self.db, extractor=extractor)["taxonomy"]
+            for skill in catalog:
+                self.assertIn(skill["category"], SKILL_GROUPS)
+                self.assertIn(skill["label"], skill["aliases"])
 
     def test_empty_cohort_and_invalid_role(self):
         result = dashboard(self.db, "data", "nonexistent")

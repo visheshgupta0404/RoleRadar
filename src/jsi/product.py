@@ -8,7 +8,15 @@ import re
 from .baseline import ALIASES
 from .connectors import SOURCES
 from .dedup import cluster, canonical
-from .extraction import TAXONOMY, VERSION, extract_candidate, language_hint, seniority
+from .extraction import (
+    SKILL_CATEGORY,
+    SKILL_GROUPS,
+    TAXONOMY,
+    VERSION,
+    extract_candidate,
+    language_hint,
+    seniority,
+)
 from .pipeline import report
 from .storage import connect
 from .geography import india_evidence
@@ -183,7 +191,15 @@ def dashboard(
             "available_sources": sorted({p["source"] for p in all_postings}),
         },
         "taxonomy": [
-            {"id": skill, "label": aliases[0]} for skill, aliases in taxonomy.items()
+            {
+                "id": skill,
+                "label": aliases[0],
+                "aliases": aliases,
+                "category": SKILL_CATEGORY[skill],
+            }
+            for category in SKILL_GROUPS
+            for skill, aliases in taxonomy.items()
+            if SKILL_CATEGORY[skill] == category
         ],
         "skills": [
             {

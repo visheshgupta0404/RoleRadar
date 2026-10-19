@@ -34,3 +34,11 @@ The served product uses a separate India database and enforces explicit India co
 ## Current delivery boundary — 19 October 2026
 
 The initial-slice and proposed warehouse sections above describe historical planning. Current implementation includes the guided product, warehouse exports and v0.3 reliability checks. RELEASE_STATUS.md and COMPLETION.md are the authoritative current completion criteria. Human evaluation, broader India coverage, user validation and hosted operations remain genuine external-evidence gates.
+
+## Product usability revision — 19 October 2026
+
+The skill catalog now has seven explicit categories shared through the report API. SQL is grouped as a query language; PostgreSQL and other databases are separate. Search spans all categories and aliases, and selections survive category changes with removable chips. The candidate taxonomy adds C, C++ and C# as distinct skills in `rules-0.4`; the original eight-skill baseline is unchanged. C matching is deliberately conservative (uppercase standalone token); language versions such as C++17 are not covered by these aliases. This remains an unvalidated dictionary candidate.
+
+Reports initially show three job cards, short source previews and expandable descriptions. Presentation splits flattened text into readable paragraphs, recognizes only literal source headings with colons and explicit bullet markers, and uses safe text nodes. These are reading breaks, not recovered original HTML or AI summaries. Canonical descriptions, hashes and annotation offsets remain unchanged. Source dates and automatic requirement estimates sit inside expanded details. Selection stays in the current tab and clears on reload.
+
+Verification covers catalog completeness, C-family overlap, category/alias searches, retained source text, Unicode-safe preview boundaries, all existing backend checks, and browser flows at desktop and mobile widths. Usability changes do not establish extraction accuracy or broader market coverage.

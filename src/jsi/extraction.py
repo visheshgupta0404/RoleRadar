@@ -7,7 +7,7 @@ The original eight-skill baseline remains unchanged for fair comparison.
 import re
 from .baseline import ALIASES
 
-VERSION = "rules-0.3"
+VERSION = "rules-0.4"
 TAXONOMY = {
     **ALIASES,
     "kubernetes": ["Kubernetes", "K8s"],
@@ -50,6 +50,25 @@ TAXONOMY = {
     "bash": ["Bash"],
     "etl": ["ETL", "ELT"],
     "ci_cd": ["CI/CD", "CI CD"],
+    "c": ["C"],
+    "cpp": ["C++"],
+    "csharp": ["C#"],
+}
+
+# Product-facing groups are explicit: SQL is a language, PostgreSQL a database.
+SKILL_GROUPS = {
+    "Programming languages": "python java scala javascript typescript bash c cpp csharp",
+    "Query languages": "sql",
+    "Libraries & frameworks": "pandas numpy pytorch tensorflow scikit_learn fastapi",
+    "Data engineering": "apache_spark airflow dbt kafka hadoop flink iceberg delta_lake dagster prefect fivetran airbyte etl",
+    "Databases & storage": "postgresql snowflake redshift bigquery mysql mongodb redis elastic",
+    "Cloud & DevOps": "aws azure gcp docker kubernetes terraform git linux ci_cd",
+    "Analytics & ML tools": "databricks mlflow power_bi tableau looker",
+}
+SKILL_CATEGORY = {
+    skill: category
+    for category, skills in SKILL_GROUPS.items()
+    for skill in skills.split()
 }
 
 
@@ -115,7 +134,16 @@ def extract_candidate(text: str, language: str = "en-likely") -> list[dict]:
             + "|".join(re.escape(a) for a in sorted(aliases, key=len, reverse=True))
             + r")(?!\w)"
         )
-        for match in re.finditer(pattern, text, re.I):
+        if skill in {"c", "cpp", "csharp"}:
+            # Do not count C inside C++/C# or Windows drive letters (C:\\...).
+            # Uppercase C avoids interpreting a standalone prose letter as code.
+            pattern = (
+                r"(?<![\w+#])(?:"
+                + "|".join(re.escape(a) for a in aliases)
+                + r")(?![\w+#]|:[\\/])"
+            )
+        flags = 0 if skill == "c" else re.I
+        for match in re.finditer(pattern, text, flags):
             requirement, negated = (
                 classify(text, match.start(), match.end())
                 if language == "en-likely"
