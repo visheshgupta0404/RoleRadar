@@ -56,6 +56,7 @@ def main():
         ),
         ("frontend_calculations", [node, "tests/frontend-insights.cjs"]),
         ("product_js_syntax", [node, "--check", "src/jsi/static/app.js"]),
+        ("navigation_js_syntax", [node, "--check", "src/jsi/static/navigation.js"]),
         ("annotation_js_syntax", [node, "--check", "src/jsi/static/annotation.js"]),
         (
             "synthetic_benchmark",

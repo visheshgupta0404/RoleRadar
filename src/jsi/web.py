@@ -26,7 +26,13 @@ MAX_ANNOTATION_BODY = 100_000
 ASSETS = Path(__file__).parent / "static"
 FILES = {
     "/": ("index.html", "text/html"),
+    "/profile": ("index.html", "text/html"),
+    "/report": ("index.html", "text/html"),
+    "/skills": ("index.html", "text/html"),
+    "/jobs": ("index.html", "text/html"),
+    "/about": ("index.html", "text/html"),
     "/app.js": ("app.js", "text/javascript"),
+    "/navigation.js": ("navigation.js", "text/javascript"),
     "/insights.js": ("insights.js", "text/javascript"),
     "/style.css": ("style.css", "text/css"),
     "/roleradar-logo.svg": ("roleradar-logo.svg", "image/svg+xml"),

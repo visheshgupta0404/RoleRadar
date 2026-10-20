@@ -1106,3 +1106,59 @@ footer {
 @media (max-width: 360px) {
   .guided #profile {grid-template-columns: 1fr;}
 }
+
+/* Product pages share a shell; each URL has one focused workspace. */
+.site-header {
+  height: auto;
+  min-height: 88px;
+  gap: 24px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+  flex-wrap: wrap;
+}
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.site-nav a {
+  color: var(--muted);
+  text-decoration: none;
+  padding: 9px 12px;
+  font-size: 13px;
+  border-radius: 7px;
+}
+.site-nav a:hover, .site-nav a[aria-current=page] {
+  background: var(--pale);
+  color: var(--green);
+}
+.site-nav a[aria-current=page] {font-weight: 750;}
+.guided .page-title {font-size: 32px; line-height: 1.25; letter-spacing: -1px; margin: 0;}
+.page-heading {margin: 24px 0;}
+.page-actions {display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0;}
+.action-link {display: inline-block; padding: 12px 18px; font-size: 14px; border-radius: 7px; text-decoration: none; font-weight: 650;}
+.home-steps {display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; margin: 40px 0 24px;}
+.home-steps article {padding: 24px;}
+.home-steps h2 {font-size: 19px;}
+.home-steps p {color: var(--muted); font-size: 14px; margin-bottom: 0;}
+.about-method {padding: 28px;}
+.about-method li {margin: 12px 0;}
+.about-method p {color: var(--muted); font-size: 13px;}
+.guided #workspace .report-heading {margin-top: 24px;}
+.guided #jobs-page .evidence-panel {margin-top: 24px;}
+.guided #skills-page .skill-list {max-height: none; overflow: visible; margin-top: 0;}
+.guided #skills-page .skills-detail {margin-bottom: 28px;}
+.guided [data-page] h1:focus {outline: 0;}
+.guided #home .intro {padding: 30px 0 0;}
+.guided #home .lede {max-width: 650px;}
+#error-message {margin-top: 0;}
+@media (max-width: 800px) {
+  .site-header {gap: 8px;}
+  .site-nav {width: 100%;}
+  .site-nav a {padding: 8px 10px; font-size: 12px;}
+  .home-steps {grid-template-columns: 1fr; margin-top: 28px;}
+  .guided .page-title {font-size: 27px;}
+  .guided #builder .section-top {align-items: flex-start;}
+  .guided #builder .section-top .pill {display: none;}
+}

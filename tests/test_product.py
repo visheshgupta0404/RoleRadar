@@ -85,7 +85,13 @@ class ProductTests(unittest.TestCase):
             )
             for path in (
                 "/",
+                "/profile",
+                "/report?role=ml&level=entry",
+                "/skills",
+                "/jobs?role=data&skill=python",
+                "/about",
                 "/app.js",
+                "/navigation.js",
                 "/insights.js",
                 "/style.css",
                 "/roleradar-logo.svg",
@@ -100,6 +106,8 @@ class ProductTests(unittest.TestCase):
                     self.assertEqual(json.loads(body)["coverage"]["posting_count"], 6)
             for path, expected in (
                 ("/../AGENTS.md", 404),
+                ("/not-a-page", 404),
+                ("/report/not-a-page", 404),
                 ("/api/report?role=bad", 400),
             ):
                 conn.request("GET", path)

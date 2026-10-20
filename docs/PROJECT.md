@@ -42,3 +42,9 @@ The skill catalog now has seven explicit categories shared through the report AP
 Reports initially show three job cards, short source previews and expandable descriptions. Presentation splits flattened text into readable paragraphs, recognizes only literal source headings with colons and explicit bullet markers, and uses safe text nodes. These are reading breaks, not recovered original HTML or AI summaries. Canonical descriptions, hashes and annotation offsets remain unchanged. Source dates and automatic requirement estimates sit inside expanded details. Selection stays in the current tab and clears on reload.
 
 Verification covers catalog completeness, C-family overlap, category/alias searches, retained source text, Unicode-safe preview boundaries, all existing backend checks, and browser flows at desktop and mobile widths. Usability changes do not establish extraction accuracy or broader market coverage.
+
+## Separate product routes — 20 October 2026
+
+Home (`/`), profile setup (`/profile`), report (`/report`), skill counts (`/skills`), job evidence (`/jobs`) and methodology (`/about`) now have separate URLs and focused views. Human annotation remains at `/annotate`. The shared header marks the active page. Role/experience filters and the selected evidence skill are explicit URL parameters; self-reported profile skills never enter those URLs.
+
+The server explicitly allows these product paths, supporting direct navigation and refresh while retaining 404 responses for unknown paths. A small browser router handles history, page titles, heading focus, stale-request protection and retry states. Tab-scoped session storage now preserves profile choices across page changes and reloads; when storage is unavailable, only in-memory continuity is available. This supersedes the earlier clear-on-reload behavior. There is no user account or cloud profile persistence.

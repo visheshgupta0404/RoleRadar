@@ -41,3 +41,9 @@ Integration tests cover reruns, late arrivals, transaction rollback, invalid inp
 ## v0.3 reliability increment
 
 SQLite schema v3 atomically migrates older data and versions source expiry, countries and work mode with the text. Provider collection uses an OS-owned per-database lock, a daily cache guard and bounded sampling metrics. Annotation reads hash the same immutable byte snapshot they parse, and cross-process locks protect compare-and-swap writes. Reports exclude known expired ads and expose unknown expiry without inferring closure. Quality/readiness/liveness are separate endpoints. Warehouse schema v2 includes the new provenance fields. Benchmark artifacts preserve dataset identity and distinguish software demonstrations from human accuracy evidence.
+
+## Product routing (20 October 2026)
+
+The historical implementation and verification notes above describe the initial slice; README and RELEASE_STATUS document the current baseline. `web.py` maps six explicit product paths to one shared HTML shell, with no catch-all for arbitrary paths. `static/navigation.js` owns the page map, validated URL/filter contracts and profile-session decoding. `static/app.js` activates one view at a time, preserves browser history, rejects late responses from superseded navigation, and calls the existing India-scoped report service. Normal anchors retain direct-link and modified-click behavior; no frontend framework or bundler is required for this scope.
+
+The profile is stored in per-tab `sessionStorage`, with an in-memory fallback and no server persistence. Job records, source text, credentials and annotations are not written to that session value. Only role, experience level and optional evidence-skill filters enter route URLs. The annotation workspace remains a separate document and API boundary.

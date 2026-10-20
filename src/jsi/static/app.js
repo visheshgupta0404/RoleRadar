@@ -33,6 +33,7 @@ function profile(){
   if(!choices.length)el('profile').append(make('p','No matching skill. Try another name.','muted'));
 }
 function updateProfile(){
+  persistPreferences();
   el('profile-count').textContent=known.size?`${known.size} ${known.size===1?'skill':'skills'} selected`:'No skills selected · starting from scratch';
   el('clear-skills').hidden=!known.size;
   el('selected-skills').replaceChildren(...[...known].map(id=>{
@@ -43,7 +44,9 @@ function updateProfile(){
   }));
   if(state&&!el('workspace').hidden){renderRecommendations();el('report-context').textContent=`${levelName(state.filters.level)} · ${known.size} ${known.size===1?'skill':'skills'} selected`;}
 }
-function selectEvidence(skill){selected=skill;pageSize=3;renderSkills();evidence();el('evidence-section').scrollIntoView({behavior:'smooth',block:'start'});el('evidence-title').setAttribute('tabindex','-1');el('evidence-title').focus({preventScroll:true});}
+function selectEvidence(skill){
+  navigate(RoleRadarNavigation.url('/jobs',el('role').value,el('level').value,skill));
+}
 function renderRecommendations(){
   const skills=RoleRadarInsights.countSkills(state.postings),remaining=RoleRadarInsights.nextSkills(skills,known);
   el('known-count').textContent=known.size;el('skill-count').textContent=remaining.length;
@@ -93,25 +96,51 @@ function evidence(){
   });el('more').hidden=postings.length<=pageSize;
 }
 function renderSkills(){
-  el('skills').replaceChildren();RoleRadarInsights.countSkills(state.postings).forEach(s=>{const row=make('button',undefined,'skill-row');row.type='button';row.setAttribute('aria-pressed',String(selected===s.skill));const track=make('span',undefined,'track'),fill=make('span',undefined,'fill');fill.style.width=`${s.posting_count/state.postings.length*100}%`;track.append(fill);row.append(make('span',skillName(s.skill)),track,make('span',`${s.posting_count} / ${state.postings.length}`,'fraction'));row.addEventListener('click',()=>selectEvidence(s.skill));el('skills').append(row);});
+  el('skills').replaceChildren();
+  if(!state.postings.length)el('skills').append(make('p','No skill evidence for this target yet. Change your target in My skills.','muted'));
+  RoleRadarInsights.countSkills(state.postings).forEach(s=>{const row=make('button',undefined,'skill-row');row.type='button';row.setAttribute('aria-pressed',String(selected===s.skill));const track=make('span',undefined,'track'),fill=make('span',undefined,'fill');fill.style.width=`${s.posting_count/state.postings.length*100}%`;track.append(fill);row.append(make('span',skillName(s.skill)),track,make('span',`${s.posting_count} / ${state.postings.length}`,'fraction'));row.addEventListener('click',()=>selectEvidence(s.skill));el('skills').append(row);});
 }
 async function requestReport(role,level){const params=new URLSearchParams({role,level,extractor:'rules'});const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),20000);try{const response=await fetch(`/api/report?${params}`,{signal:abort.signal});if(!response.ok)throw new Error('Report unavailable');const data=await response.json();if(data.market!=='india')throw new Error('Incorrect market');return data;}finally{clearTimeout(timeout);}}
-function setBusy(value){busy=value;document.querySelectorAll('#builder input,#builder select,#builder button').forEach(n=>n.disabled=value);el('refresh').textContent=value?'Building your report…':'Build my report →';el('workspace').setAttribute('aria-busy',String(value));}
-function showError(){el('error').hidden=false;el('error').textContent='Your report could not load. Your selections are still here. Select “Build my report” to try again. If this page stops opening, use “Open RoleRadar.cmd” in the project folder to restart it.';}
-async function build(){
-  setBusy(true);el('error').hidden=true;el('workspace').hidden=true;el('changed').hidden=true;
-  try{
-    state=await requestReport(el('role').value,el('level').value);catalog=state.taxonomy;selected=null;pageSize=3;
-    el('count').textContent=state.coverage.posting_count;el('report-title').textContent=`${roleName(state.filters.role)} · India`;
-    el('report-context').textContent=`${levelName(state.filters.level)} · ${known.size} ${known.size===1?'skill':'skills'} selected`;
-    el('mode').textContent=state.mode==='synthetic'?'EXAMPLE ONLY · Fictional job ads. These are not real market findings.':`${state.coverage.posting_count} job ads in your report · Remote roles explicitly listing India. ${state.coverage.posting_count<30?'Small sample: use this to explore, not to draw market-wide conclusions.':''}`;
-    el('empty').hidden=Boolean(state.postings.length);el('evidence-section').hidden=!state.postings.length;
-    el('next-help').hidden=!state.postings.length;el('coverage-detail').textContent=`${state.coverage.source_record_count} source records, grouped into ${state.coverage.posting_count} job ads after consolidating identical text. Last collected: ${date(state.coverage.observed_to)}. Source expiry dates are available for ${state.coverage.source_expiry_known} of ${state.coverage.source_record_count} records; known expired ads are excluded. This sample does not cover all Indian jobs, onsite/hybrid work or fresher hiring.`;
-    el('freshness').textContent=state.coverage.observed_to&&Date.now()-new Date(state.coverage.observed_to).getTime()>48*3600000?'This sample is more than 48 hours old. Original listings may have changed.':'Original listings may have changed since collection. Check them before applying.';
-    el('limitations').replaceChildren(...state.limitations.map(t=>make('li',t)));el('attribution').replaceChildren();state.source_attribution.forEach(s=>{const p=make('p');p.append(safeLink(s.attribution,`Data source: ${s.name}`));el('attribution').append(p);});
-    el('workspace').hidden=false;renderRecommendations();renderSkills();evidence();el('export').disabled=false;
-    el('workspace').scrollIntoView({behavior:'smooth',block:'start'});el('report-title').setAttribute('tabindex','-1');el('report-title').focus({preventScroll:true});
-  }catch{state=null;el('workspace').hidden=true;el('export').disabled=true;showError();}finally{setBusy(false);profile();updateProfile();}
+function setBusy(value){
+  busy=value;
+  document.querySelectorAll('#builder input,#builder select,#builder button').forEach(n=>n.disabled=value);
+  el('refresh').textContent=value?'Loading…':'Build my report →';
+  el('route-loading').hidden=!value;
+  el('export').disabled=value||!state;
+  el('export-json').disabled=value||!state;
+  document.querySelector('main').setAttribute('aria-busy',String(value));
+}
+function showError(){
+  el('error').hidden=false;
+  el('error-message').textContent='This page could not load its job data. Your selections are kept. Try again, or use the navigation to return to your skills. If the site stops opening, restart it with Open RoleRadar.cmd.';
+}
+function applyReport(){
+  const data=state;
+  el('count').textContent=data.coverage.posting_count;
+  el('report-title').textContent=`${roleName(data.filters.role)} · India`;
+  const context=`${levelName(data.filters.level)} · ${known.size} ${known.size===1?'skill':'skills'} selected`;
+  el('report-context').textContent=context;
+  el('skills-context').textContent=`${roleName(data.filters.role)} · India · ${levelName(data.filters.level)} · ${data.postings.length} job ads`;
+  el('mode').textContent=data.mode==='synthetic'
+    ?'EXAMPLE ONLY · Fictional job ads. These are not real market findings.'
+    :`${data.coverage.posting_count} job ads · ${roleName(data.filters.role)} · Remote roles explicitly listing India.${data.coverage.posting_count<30?' Small sample: explore, not market-wide conclusions.':''}`;
+  el('empty').hidden=Boolean(data.postings.length);
+  el('next-help').hidden=!data.postings.length;
+  el('coverage-detail').textContent=`${data.coverage.source_record_count} source records, grouped into ${data.coverage.posting_count} job ads after consolidating identical text. Last collected: ${date(data.coverage.observed_to)}. Source expiry dates are available for ${data.coverage.source_expiry_known} of ${data.coverage.source_record_count} records; known expired ads are excluded. This sample does not cover all Indian jobs, onsite/hybrid work or fresher hiring.`;
+  el('freshness').textContent=data.coverage.observed_to&&Date.now()-new Date(data.coverage.observed_to).getTime()>48*3600000
+    ?'This sample is more than 48 hours old. Original listings may have changed.'
+    :'Original listings may have changed since collection. Check them before applying.';
+  el('limitations').replaceChildren(...data.limitations.map(t=>make('li',t)));
+  el('attribution').replaceChildren();
+  data.source_attribution.forEach(source=>{
+    const paragraph=make('p');paragraph.append(safeLink(source.attribution,`Data source: ${source.name}`));
+    el('attribution').append(paragraph);
+  });
+  renderRecommendations();renderSkills();evidence();
+}
+function build(){
+  persistPreferences();
+  navigate(RoleRadarNavigation.url('/report',el('role').value,el('level').value));
 }
 function download(name,text,mime){const url=URL.createObjectURL(new Blob([text],{type:mime})),a=make('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function saveReport(){
@@ -120,10 +149,97 @@ function saveReport(){
   if(!state.postings.length)lines.push('No ads matched: no learning priorities inferred.');
   download('RoleRadar-India-skill-report.txt',lines.join('\n'),'text/plain;charset=utf-8');
 }
-el('refresh').addEventListener('click',build);el('profile-search').addEventListener('input',profile);
+// Persist only the self-reported profile, never job records or annotations.
+const PROFILE_KEY='roleradar.profile.v1';
+let routeRevision=0;
+function persistPreferences(){
+  try{
+    sessionStorage.setItem(PROFILE_KEY,JSON.stringify({role:el('role').value,level:el('level').value,known:[...known]}));
+  }catch{
+    el('session-note').textContent='Browser storage is unavailable. Your choices last until you reload.';
+  }
+}
+function showPage(path,focus){
+  document.querySelectorAll('[data-page]').forEach(page=>page.hidden=page.dataset.page!==path);
+  if(focus){
+    window.scrollTo({top:0,behavior:'instant'});
+    const heading=el(RoleRadarNavigation.pages[path].id).querySelector('h1');
+    if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});}
+  }
+}
+function navigationLinks(path){
+  document.querySelectorAll('a[data-route]').forEach(link=>{
+    const target=new URL(link.href).pathname;
+    link.href=RoleRadarNavigation.url(target,el('role').value,el('level').value);
+    if(link.closest('nav')&&target===path)link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  });
+}
+async function navigate(destination,{push=true,focus=true}={}){
+  const route=RoleRadarNavigation.parse(destination);
+  if(!route.path)return;
+  const revision=++routeRevision;
+  if(route.role)el('role').value=route.role;
+  if(route.level)el('level').value=route.level;
+  persistPreferences();
+  const url=RoleRadarNavigation.url(route.path,el('role').value,el('level').value,route.skill);
+  if(push&&location.pathname+location.search!==url)history.pushState(null,'',url);
+  else if(!push)history.replaceState(null,'',url);
+  document.title=`RoleRadar · ${RoleRadarNavigation.pages[route.path].title}`;
+  navigationLinks(route.path);
+  el('error').hidden=true;
+  document.querySelectorAll('[data-page]').forEach(page=>page.hidden=true);
+  if(route.path==='/'){
+    setBusy(false);el('mode').textContent='India first · Remote roles explicitly listing India.';
+    showPage(route.path,focus);return;
+  }
+  setBusy(true);
+  try{
+    if(route.path==='/profile'){
+      if(!catalog.length){
+        const sample=await requestReport('all','all');
+        if(revision!==routeRevision)return;
+        catalog=sample.taxonomy;
+        el('mode').textContent=sample.mode==='synthetic'?'EXAMPLE ONLY · Fictional job ads.':`${sample.coverage.posting_count} collected job ads available · Remote roles explicitly listing India.`;
+      }else el('mode').textContent='Set your target and skills, then build your report.';
+    }else{
+      const role=el('role').value,level=el('level').value;
+      if(!state||state.filters.role!==role||state.filters.level!==level){
+        const report=await requestReport(role,level);
+        if(revision!==routeRevision)return;
+        state=report;catalog=state.taxonomy;
+      }
+      selected=route.path==='/jobs'&&catalog.some(skill=>skill.id===route.skill)?route.skill:null;
+      pageSize=3;
+      applyReport();
+    }
+    for(const id of known)if(!catalog.some(skill=>skill.id===id))known.delete(id);
+    showPage(route.path,focus);
+  }catch{
+    if(revision===routeRevision)showError();
+  }finally{
+    if(revision===routeRevision){setBusy(false);profile();updateProfile();}
+  }
+}
+el('refresh').addEventListener('click',build);
+el('profile-search').addEventListener('input',profile);
 el('clear-skills').addEventListener('click',()=>{known.clear();profile();updateProfile();});
-for(const id of ['role','level'])el(id).addEventListener('change',()=>{if(state){el('workspace').hidden=true;el('changed').hidden=false;el('export').disabled=true;el('mode').textContent='Target changed. Build your report to see matching job evidence.';}});
+for(const id of ['role','level'])el(id).addEventListener('change',()=>{persistPreferences();navigationLinks(location.pathname);});
 el('broaden').addEventListener('click',()=>{el('level').value='all';build();});
-el('clear-evidence').addEventListener('click',()=>{selected=null;pageSize=3;renderSkills();evidence();});el('more').addEventListener('click',()=>{pageSize+=3;evidence();});
-el('export').addEventListener('click',saveReport);el('export-json').addEventListener('click',()=>{if(state)download('roleradar-report.json',JSON.stringify({...state,selected_profile:[...known],profile_type:'self_reported'},null,2),'application/json');});
-(async()=>{setBusy(true);try{const sample=await requestReport('all','all');catalog=sample.taxonomy;el('mode').textContent=sample.mode==='synthetic'?'EXAMPLE ONLY · Fictional job ads.':`${sample.coverage.posting_count} collected job ads available · Remote roles explicitly listing India. Choose your target below to begin.`;}catch{el('mode').textContent='The job sample could not load yet.';showError();}finally{setBusy(false);profile();updateProfile();}})();
+el('clear-evidence').addEventListener('click',()=>navigate(RoleRadarNavigation.url('/jobs',el('role').value,el('level').value)));
+el('more').addEventListener('click',()=>{pageSize+=3;evidence();});
+el('export').addEventListener('click',saveReport);
+el('export-json').addEventListener('click',()=>{if(state)download('roleradar-report.json',JSON.stringify({...state,selected_profile:[...known],profile_type:'self_reported'},null,2),'application/json');});
+el('retry').addEventListener('click',()=>navigate(location.href,{push:false}));
+document.addEventListener('click',event=>{
+  const link=event.target.closest('a[data-route]');
+  if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();navigate(link.href);
+});
+window.addEventListener('popstate',()=>navigate(location.href,{push:false}));
+let saved;
+try{saved=RoleRadarNavigation.preferences(sessionStorage.getItem(PROFILE_KEY));}
+catch{saved=RoleRadarNavigation.preferences(null);}
+el('role').value=saved.role;el('level').value=saved.level;
+for(const id of saved.known)known.add(id);
+navigate(location.href,{push:false,focus:false});

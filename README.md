@@ -32,6 +32,20 @@ Open http://127.0.0.1:8765. Demo postings are fictional and labeled accordingly.
 
 To open the app without terminal commands, double-click **Open RoleRadar.cmd** in this project folder. It starts the local India server when needed, reuses an existing instance, and opens your browser. No account or annotation work is needed to use the report.
 
+### Product pages
+
+| Route | Purpose |
+| --- | --- |
+| `/` | Home and starting point |
+| `/profile` | Choose your target and skills |
+| `/report` | Your learning leads and report download |
+| `/skills` | All skill mention counts in your target cohort |
+| `/jobs` | Job descriptions and skill-specific evidence |
+| `/about` | Method, source attribution and limitations |
+| `/annotate` | Separate local research workspace |
+
+Role and experience filters travel in report/evidence URLs. Your selected skills stay in this tab's session storage, survive refresh, and are not included in URLs. Direct links and browser back/forward work. No account or server-side profile storage is used.
+
 For a terminal-based start:
 
 ```powershell
