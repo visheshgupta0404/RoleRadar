@@ -3,6 +3,16 @@ const el=id=>document.getElementById(id);
 let state=null,current=null,labels=[],span=null,token=null,dirty=false;
 const node=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
 function status(text,error=false){el('annotation-status').textContent=text;el('annotation-status').className=error?'error':'notice';}
+function reviewProgress(){
+  const summary=state.review_summary;
+  el('record').replaceChildren(...state.dataset.records.map((r,i)=>{
+    const option=node('option',`${i+1}. ${r.title||r.id}${r.reviewed?' · reviewed':''}`);option.value=r.id;return option;
+  }));
+  if(current&&state.dataset.records.some(record=>record.id===current.id))el('record').value=current.id;
+  if(!summary)return;
+  el('review-progress').textContent=`Human reviewed: ${summary.human_reviewed}/${summary.records}. First development pilot: ${summary.first_five.reviewed}/${summary.first_five.total}. ${summary.median_recorded_human_minutes===null?'No recorded human timing yet.':`Median recorded time: ${summary.median_recorded_human_minutes} minutes.`} ${summary.issues.length?'Dataset issues need correction before scoring.':'Accuracy has not been measured.'}`;
+  el('next-unreviewed').disabled=!summary.next_unreviewed_record;
+}
 function renderLabels(){
   el('annotation-labels').replaceChildren();
   labels.forEach((label,index)=>{const row=node('p');const remove=node('button','Remove');remove.type='button';remove.className='secondary';remove.addEventListener('click',()=>{labels.splice(index,1);dirty=true;renderLabels();});row.append(document.createTextNode(`${label.evidence} → ${label.skill} · ${label.requirement_class}${label.negated?' · negated':''} [${label.start}, ${label.end}) `),remove);el('annotation-labels').append(row);});
@@ -21,9 +31,8 @@ function show(){
 }
 async function load(){
   try{const response=await fetch('/api/annotations');if(!response.ok)throw new Error();state=await response.json();token=state.csrf_token;
-    el('record').replaceChildren(...state.dataset.records.map((r,i)=>{const option=node('option',`${i+1}. ${r.title||r.id}${r.reviewed?' · reviewed':''}`);option.value=r.id;return option;}));
     el('skill-taxonomy').replaceChildren(...state.taxonomy.map(s=>{const option=node('option');option.value=s;return option;}));
-    el('annotation-workspace').hidden=!state.dataset.records.length;show();status(`${state.dataset.records.filter(r=>r.reviewed).length}/${state.dataset.records.length} reviewed. Keep development and held-out job clusters separate.`);
+    el('annotation-workspace').hidden=!state.dataset.records.length;reviewProgress();show();status(`${state.dataset.records.filter(r=>r.reviewed).length}/${state.dataset.records.length} reviewed. Keep development and held-out job clusters separate.`);
   }catch{status('No annotation file is available. Start the server with --annotations pointing to a prepared draft. Reload after correcting configuration.',true);el('annotation-workspace').hidden=true;}
 }
 function selection(){const area=el('annotation-text'),start=area.selectionStart,end=area.selectionEnd;if(start===end){span=null;return;}
@@ -43,7 +52,7 @@ el('save-labels').addEventListener('click',async()=>{
   try{const changes={annotator:el('annotator').value,reviewed:el('reviewed').checked,split:el('split').value,cluster_id:el('cluster-id').value,notes:el('annotation-notes').value,minutes_spent:el('minutes').value===''?null:Number(el('minutes').value),labels};
     const response=await fetch('/api/annotations',{method:'POST',headers:{'Content-Type':'application/json','X-RoleRadar-Token':token},body:JSON.stringify({revision:state.revision,record_id:current.id,changes})});
     if(response.status===409){status('Another save changed this file. Reload before editing again; your local labels remain visible.',true);return;}
-    if(!response.ok)throw new Error();const selected=current.id;state=await response.json();token=state.csrf_token;el('record').value=selected;show();status('Review saved. Previous file revision preserved locally.');
+    if(!response.ok)throw new Error();const selected=current.id;state=await response.json();token=state.csrf_token;el('record').value=selected;reviewProgress();show();status('Review saved. Previous file revision preserved locally.');
   }catch{status('Could not save. Verify reviewer, cluster ID, labels and duration. Your edits remain visible.',true);}finally{el('save-labels').disabled=false;}
 });
 el('record').addEventListener('change',()=>{if(dirty&&!window.confirm('Discard unsaved edits for this posting?')){el('record').value=current.id;return;}show();});
@@ -60,4 +69,12 @@ el('find-mention').addEventListener('click',()=>{
   if(start<0){status('That exact text was not found. Check capitalization and spacing.',true);return;}
   span={start:Array.from(current.text.slice(0,start)).length,end:Array.from(current.text.slice(0,start+needle.length)).length,evidence:needle};
   el('selected-span').textContent=`Selected: “${span.evidence}” [${span.start}, ${span.end})`;
+});
+
+el('next-unreviewed').addEventListener('click',()=>{
+  const next=state?.dataset.records.find(record=>!record.reviewed);
+  if(!next){status('No unreviewed examples remain. Review the dataset checks before benchmarking.');return;}
+  if(next.id===current?.id){status('This is the next unreviewed example. Read it fully, add the labels, then save your review.');return;}
+  if(dirty&&!window.confirm('Discard unsaved edits and open the next example?'))return;
+  el('record').value=next.id;show();status('Unreviewed example opened. Keep human review and timing explicit.');
 });

@@ -1169,3 +1169,7 @@ footer {
 .report-totals {margin: 18px 0 22px;}
 .report-totals .metrics {margin-top: 18px;}
 .practice-options {margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--line);}
+
+.review-guide {padding: 24px; margin: 24px 0;}
+.review-guide p,.review-guide li {font-size: 14px;}
+.review-guide details {margin-top: 18px;}

@@ -1,0 +1,34 @@
+{
+  "dataset_sha256": "3968ae7624313ea00673c805bd63aba7441e640800d938922a30621f440e8531",
+  "records": 30,
+  "human_reviewed": 0,
+  "synthetic_reviewed": 0,
+  "unreviewed": 30,
+  "human_splits": {},
+  "first_five": {
+    "reviewed": 0,
+    "total": 5
+  },
+  "next_unreviewed_record": 1,
+  "median_recorded_human_minutes": null,
+  "issues": [],
+  "blocking_reasons": [
+    "human_reviews_incomplete",
+    "independent_human_holdout_not_established",
+    "human_development_labels_missing"
+  ],
+  "next_step": "review_first_five_development_examples",
+  "accuracy": null,
+  "automatic_model_activation": false,
+  "independence_status": "requires_human_source_time_and_job_family_review",
+  "checked_at": "2026-10-20T08:12:59.241250+00:00",
+  "market": "India",
+  "role": "data engineering",
+  "scope": "Development convenience sample only. No labels generated or modified.",
+  "guidelines_sha256": {
+    "docs/ANNOTATION_GUIDE.md": "b4a94f5c4ea0c6f126325ce799934513e48df0c393ba3704aa3d05f903c20bd5",
+    "docs/EVALUATION.md": "caaf90c7d52c65b48dc6edf056b9f62addd18fdc8779d7e2e63bf3b406d00300"
+  },
+  "guidelines_status": "Provisional first-five pilot; not a frozen independent holdout protocol",
+  "source_screen": "audit/india-source-screen-2026-10-20.json"
+}

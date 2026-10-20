@@ -1,21 +1,23 @@
 # RoleRadar 0.3 — release status
 
-Updated 19 October 2026. Working local India-first MVP; not a validated ML product or publicly deployed production service.
+Updated 20 October 2026. Working local India-first MVP; not a validated ML product or publicly deployed production service.
 
 ## Implemented and tested locally
 
-- Guided product report, profiles held in browser memory, evidence and readable/JSON export.
+- Separate product routes, categorized/searchable skill selection, tab-session profiles, readable evidence, personal flowchart, HTML/TXT and CSV exports; JSON behind Advanced.
 - Source connectors and transactional, versioned ingestion; schema v3 preserves structured country restrictions, work mode and source expiry. Atomic migration preserves legacy hashes and observations.
 - Known expired ads excluded from public reports; unknown expiry stays unknown. Quality, liveness and readiness endpoints expose coverage and source/employer concentration.
 - OS-owned collection and annotation locks, daily provider-cache guard, fetch coverage/timing ledger, atomic draft/history persistence and request IDs/status/timing logs.
 - Real Waitress HTTP test accepts a 4,000-character draft note, rejects an oversized body and leaves the synthetic review unreviewed. The local research API cannot bind publicly through the CLI.
-- Dictionary/rules/classifier evaluation, provenance/overlap guards and a reproducible extractor benchmark; synthetic benchmarks remain blocked for real-model release review.
+- Dictionary/rules/classifier evaluation, provenance/overlap guards and a reproducible extractor benchmark; synthetic benchmarks remain blocked for real-model release review. Draft readiness checks and first-five human progress are available in the local annotation workspace.
 - Typed India warehouse, online backup and a successful 87-record restore drill. Optional DuckDB/serve checks are installed locally.
-- 63 Python tests, frontend calculation checks, lint/format and a release-check script. Functional release 3970bcc passed hosted Python 3.11–3.14 verification/package jobs and the Docker readiness/India demo smoke; see https://github.com/visheshgupta0404/RoleRadar/actions/runs/39157182158 .
+- 75 Python tests, frontend calculation checks, lint/format and a release-check script. Prior release 70bc79e passed hosted Python 3.11–3.14 verification/package jobs and Docker readiness/India demo smoke; see https://github.com/visheshgupta0404/RoleRadar/actions/runs/39373564197 . Current-release CI must be checked after push.
 
 ## Data evidence
 
-The existing India sample contains 87 source records: 31 DE and 56 ML/AI, remote-only from Himalayas. The 30 DE development drafts remain unreviewed. A bounded migration refresh retrieved 160 source results over eight requests, kept 86 relevant unique postings after removing 24 query overlaps, and retained their expiry/country metadata. One older record was not reobserved in that bounded sample and retains unknown fields; disappearance is not treated as closure. India warehouse v2: 87 source records and 846 unevaluated candidate mentions; these are pipeline counts, not accuracy.
+The 20 October expansion serves 142 India ads: 74 DE and 68 ML/AI across 100 employers, remote-only from Himalayas. All have explicit India evidence, links and expiry metadata. Only one DE title and zero ML titles explicitly indicate junior/entry level; this is a sampling limitation, not a national hiring conclusion. The 30 DE development drafts remain unreviewed and extraction accuracy is unknown. The last backup/restore drill and warehouse export used the earlier 87-record snapshot, not all 142 current records.
+
+A further five-source documentation/metadata screen added no connector or job descriptions: rights/access or explicit India coverage were unresolved. See `audit/india-source-screen-2026-10-20.json`. Draft readiness validation found no current structural/leakage issues, but cannot establish human truth or independent sampling.
 
 ## Still required
 

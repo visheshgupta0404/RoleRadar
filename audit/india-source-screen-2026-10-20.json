@@ -1,0 +1,43 @@
+{
+  "reviewed_on": "2026-10-20",
+  "market": "India",
+  "purpose": "Find permitted onsite/hybrid and early-career DE/ML data before adding a connector",
+  "new_sources_adopted": 0,
+  "new_postings_retained": 0,
+  "sources": [
+    {
+      "source": "Hopin",
+      "evidence": ["https://hopinjobs.com/api", "https://hopinjobs.com/docs", "https://hopinjobs.com/openapi.json", "https://hopinjobs.com/terms"],
+      "bounded_calls": ["health", "filters"],
+      "finding": "OpenAPI limits CC-BY-4.0 to the aggregate hiring dataset, excluding individual job descriptions. Current role-filter entries did not match DE/ML/AI searches; this is not a job-coverage estimate.",
+      "decision": "No job-description collection: retention and redisplay rights not established. Aggregate statistics are a separate possible use."
+    },
+    {
+      "source": "Jobvetta",
+      "evidence": ["https://www.jobvetta.com/api", "https://www.jobvetta.com/terms"],
+      "finding": "API key requires account access. Terms restrict bulk download and republication; durable description retention/redisplay not established.",
+      "decision": "Deferred; no account, key or job API calls."
+    },
+    {
+      "source": "Remotive",
+      "evidence": ["https://remotive.com/remote-jobs/api", "https://support.remotive.com/en/article/terms-of-service-u4kbkf/"],
+      "finding": "Credited API sharing and broader copying restrictions require reconciliation for intended retained use. Remote-only coverage does not fill onsite/hybrid gap.",
+      "decision": "Deferred; no descriptions retained."
+    },
+    {
+      "source": "Jobicy",
+      "evidence": ["https://github.com/Jobicy/remote-jobs-api", "https://jobicy.com/api/jobs?get=locations"],
+      "bounded_calls": ["One GET of current locations taxonomy"],
+      "finding": "Official fair-use documentation supports attributed app/research use. Current locations response had no explicit India entry. This does not prove absence of India-eligible jobs.",
+      "decision": "No job fetch; do not broaden eligibility to APAC/Anywhere. Remote-only source does not solve onsite/hybrid coverage."
+    },
+    {
+      "source": "The Muse",
+      "evidence": ["https://www.themuse.com/developers/api/v2", "https://www.themuse.com/developers/api/v2/terms"],
+      "finding": "Application registration required; access and India cohort not established.",
+      "decision": "Deferred; no registration, credentials or retained corpus."
+    }
+  ],
+  "limitations": "Bounded documentation and metadata screen, not exhaustive market research or legal clearance. No employer descriptions or personal data included.",
+  "next_step": "Use existing permitted India development drafts for five actual human reviews, refine guidance, finish development labeling, then acquire an independent holdout. Continue source acquisition when suitable permission and explicit India coverage are established."
+}

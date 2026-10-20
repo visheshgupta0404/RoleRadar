@@ -66,6 +66,10 @@ India collection on 18 October 2026: 87 relevant Himalayas records/groups: 31 DE
 
 Latest expansion on 20 October 2026: 142 served India records/groups, comprising 74 DE and 68 AI/ML, across 100 employers. The five-page refresh added 55 previously unseen source IDs and updated observations; served counts rose from 84 to 142 after source expiry updates. All 142 have explicit India evidence, source links and expiry dates. Only one DE title and zero AI/ML titles are explicitly junior/entry level; unspecified titles are not classified as junior. [Aggregate collection and verification evidence](audit/india-coverage-expansion-2026-10-20.json) contains no job-description corpus.
 
+## Current next milestone: human evaluation
+
+The local India development pilot has 30 unreviewed drafts and no measured extraction accuracy. Open `/annotate` to review the first five, record actual minutes and note ambiguous cases before finishing the rest. The workspace displays human-review progress and a short labeling guide. Run `python -m jsi.cli review-readiness data/annotations/india-development-pilot.json` for draft validation and known split-leakage checks without creating labels or scores. See [the review guide](docs/ANNOTATION_GUIDE.md). Wider India coverage, independent holdout evaluation, real user walkthroughs and hosting remain pending.
+
 ## User experience
 
 1. Choose data engineering or AI/ML, then choose which experience-level titles to include.

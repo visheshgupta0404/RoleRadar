@@ -35,6 +35,11 @@ def main() -> int:
     scorer = sub.add_parser(
         "evaluate", help="score baseline against explicitly reviewed annotations"
     )
+    preflight = sub.add_parser(
+        "review-readiness",
+        help="check draft progress and split leakage without scoring",
+    )
+    preflight.add_argument("input", type=Path)
     scorer.add_argument("input", type=Path)
     scorer.add_argument("--split", choices=("development", "test"), default="test")
     scorer.add_argument(
@@ -100,6 +105,10 @@ def main() -> int:
                 args.output,
                 prepare(args.database, args.limit, args.role, args.language),
             )
+        elif args.command == "review-readiness":
+            from .review import readiness
+
+            result = readiness(read_dataset(args.input))
         elif args.command == "evaluate":
             from .model import load
 

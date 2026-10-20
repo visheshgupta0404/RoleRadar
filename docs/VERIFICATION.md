@@ -1,5 +1,14 @@
 # Verification — 18 October 2026
 
+## Current checkpoint — 20 October 2026: human review readiness
+
+- 75 Python tests pass with zero skips, including real Waitress draft GET/save responses with review progress, invalid-span rejection in preflight, unreviewed-draft immutability, synthetic-versus-human declarations, explicit timing, duplicate IDs and cross-split family/text/source-version checks. Fixture human declarations are synthetic test inputs, never genuine evaluation labels.
+- Python lint/format, frontend calculation regressions, all five JavaScript syntax checks and the synthetic benchmark pass through `scripts/verify.py`. Synthetic scores are software checks only.
+- Actual local India pilot: 30 unreviewed, zero human/synthetic reviewed, no structural issues detected. Fingerprint unchanged from initial preflight; no labels or source text modified. Accuracy remains null. Aggregate evidence is in `audit/india-review-readiness-2026-10-20.json`.
+- Live browser: progress 0/30 and first-five 0/5, no invented timing, quick guide expands, Next unreviewed opens/guides the current unfinished example. No real review was submitted. Guide inspected at normal narrow panel size and at desktop width (1280; content 1265); temporary viewport reset. Screenshot retained locally under ignored `work/review-pilot/first-five.jpg`.
+- Source screen: five candidates, zero adopted connectors, zero retained descriptions. See `audit/india-source-screen-2026-10-20.json`. Existing 142-ad India sample and its limitations remain unchanged.
+- Previous hosted CI/container evidence is for commit 70bc79e; current-release CI must be checked after push. Historical entries below retain the results and limitations at their original checkpoints.
+
 ## Passed locally
 
 - Python 3.14: 37 unit/integration tests, including transaction rollback, late updates, timestamp ordering, schema migration paths, source-run failure handling, bounded retries, rule negation, language abstention, exact-text consolidation, technical-punctuation preservation, annotation concurrency/history/token checks, evaluation provenance/leakage, model training guards, backup and Parquet round trips.

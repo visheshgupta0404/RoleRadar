@@ -42,4 +42,4 @@ SQLite is deliberately operational staging for the first slice. Warehouse export
 
 ## Annotation and scoring commands
 
-See ANNOTATION_GUIDE.md. `prepare-annotations` creates non-overwriting drafts from permitted local data; `evaluate` rejects unreviewed labels and reports provenance, errors and split-specific metrics. Synthetic example scoring is included in CI. A human still needs to perform the annotation pilot after suitable permitted job data is available.
+See ANNOTATION_GUIDE.md. `prepare-annotations` creates non-overwriting drafts from permitted local data; `review-readiness INPUT` checks drafts, progress and known cross-split leakage without modifying or scoring labels. It reports blockers in JSON; exit code 0 means the readiness check ran, not that the dataset is ready for evaluation. `evaluate` rejects unreviewed labels and reports provenance, errors and split-specific metrics. Synthetic example scoring is included in CI. The local India pilot has 30 unreviewed DE drafts; a human must perform the first five reviews before refining the guidance and finishing development annotation.

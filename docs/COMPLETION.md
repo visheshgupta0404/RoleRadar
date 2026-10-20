@@ -1,14 +1,14 @@
 # Completion criteria and remaining evidence
 
-Updated 19 October 2026. This is a working India-first local MVP being hardened for a reviewed release. A single completion percentage would conceal important gaps.
+Updated 20 October 2026. This is a working India-first local MVP being hardened for a reviewed release. A single completion percentage would conceal important gaps.
 
 | Area | Implemented and verifiable | Remaining acceptance evidence |
 |---|---|---|
-| Product | Guided role/skills/report flow, evidence and readable export | Real user walkthroughs establishing whether this changes a useful learning decision |
+| Product | Separate routes, categorized skills, readable evidence, personal flowchart, HTML/TXT and CSV exports | Real user walkthroughs establishing whether this changes a useful learning decision |
 | Data engineering | Versioned, atomic ingestion; bounded source fetches; per-database collection lock; provider cache guard; lineage; SQLite migration; typed warehouse; backup and restore | Broader permitted India onsite/hybrid and early-career coverage, ongoing refresh history and operational monitoring |
-| Data reliability | Source expiry retained/enforced, structured country restrictions, quality/readiness endpoints, source/employer concentration and visible uncertainty | The migration refresh enriched 86 of 87 current records; one older, unobserved record still has unknown expiry/country metadata. Missing from a bounded sample does not mean closed |
-| ML | Baseline/rules/JSON classifier, annotation workspace, leakage checks, same-dataset benchmark with fingerprint/provenance/timing | Human development labels and independent India holdout; error analysis and measured improvement over baselines. Synthetic scores cannot satisfy this |
-| Backend/operations | Host/origin/token protection, real HTTP body-limit check, process locks, request IDs/timing, local launcher, Docker recipe and CI smoke job | Hosted CI/container passed for code release 3970bcc. Actual hosting, TLS/access decisions, monitoring and a restore drill on the chosen host remain |
+| Data reliability | 142 current ads with explicit India/expiry metadata, quality/readiness endpoints, source/employer concentration and visible uncertainty | One remote-only source; no representative national sample or long historical coverage. Missing from a bounded sample does not mean closed |
+| ML | Baseline/rules/JSON classifier, first-five annotation progress, draft readiness and known split-leakage checks, benchmark with fingerprint/provenance/timing | All 30 development drafts remain unreviewed. Human labels and independent India holdout; error analysis and measured improvement over baselines. Synthetic scores cannot satisfy this |
+| Backend/operations | Host/origin/token protection, real HTTP body-limit check, process locks, request IDs/timing, local launcher, Docker recipe and CI smoke job | Prior release 70bc79e passed hosted CI/container. Actual hosting, TLS/access decisions, monitoring and a restore drill on the chosen host remain |
 | Engineering delivery | Tests, frontend checks, lint/format, package build, runbooks and direct-main pushes | Passing checks for each release; current results are in VERIFICATION.md and GitHub Actions |
 
 ## Release sequence

@@ -12,7 +12,17 @@ The local file `data/annotations/india-development-pilot.json` contains 30 unrev
 4. Check the suggested cluster ID: exact-text grouping does not establish a verified job family. Keep near-duplicate/repost families in one split.
 5. Record time and ambiguity notes, confirm actual human review and save. A saved draft without confirmation remains unreviewed. Source text is immutable and saved revisions are retained.
 
-Refine guidance after the five-example pilot if necessary, then finish the development set before scoring/training. Acquire a separate India holdout after freezing the guidance; the unused 31st DE posting is not an adequately sized independent test set.
+Use **Next unreviewed example** to return to the first unfinished record. The progress panel counts valid declared human reviews separately from synthetic records and shows recorded timing only. Do not mark a record reviewed until you have read the entire description and checked all mentions. Draft saves do not count as reviews.
+
+Refine guidance after the five-example pilot if necessary, then finish the development set before scoring/training. Acquire a separate India holdout after freezing the guidance; unused records from the same convenience sample are not automatically an independent test set.
+
+Check draft readiness without scoring or changing labels:
+
+```powershell
+.venv\Scripts\python -m jsi.cli review-readiness data/annotations/india-development-pilot.json
+```
+
+This validates immutable text, spans and declared provenance, and flags duplicate IDs and known job-family, exact-text or source-version leakage across splits. It reports the dataset fingerprint and next step. It cannot certify that a person performed the review, discover all near duplicates, or establish independent sampling. Accuracy stays null; no model is automatically activated. At least 30 independent human test examples is a review floor, not a statistical guarantee.
 
 ## Prepare a separate dataset
 

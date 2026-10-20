@@ -68,6 +68,8 @@ class HttpIntegrationTests(unittest.TestCase):
                         time.sleep(0.1)
                 else:
                     self.fail("production server did not start")
+                self.assertEqual(draft["review_summary"]["human_reviewed"], 0)
+                self.assertIsNone(draft["review_summary"]["accuracy"])
                 payload = {
                     "revision": draft["revision"],
                     "record_id": draft["dataset"]["records"][0]["id"],
@@ -87,6 +89,12 @@ class HttpIntegrationTests(unittest.TestCase):
                 saved = json.loads(response.read())
                 self.assertEqual(saved["dataset"]["records"][0]["notes"], "x" * 4000)
                 self.assertFalse(saved["dataset"]["records"][0]["reviewed"])
+                self.assertEqual(saved["review_summary"]["human_reviewed"], 0)
+                self.assertEqual(
+                    saved["review_summary"]["unreviewed"],
+                    len(saved["dataset"]["records"]),
+                )
+                self.assertIsNone(saved["review_summary"]["accuracy"])
                 connection.request("PUT", "/api/annotations", b"{}", headers)
                 response = connection.getresponse()
                 self.assertEqual(response.status, 405)

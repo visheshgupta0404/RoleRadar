@@ -21,7 +21,7 @@ Each posting carries source identity/link, observation date, source publication/
 
 These endpoints exist only when the server is explicitly configured with an annotation file. The CLI refuses non-loopback binding with annotations enabled.
 
-`GET /api/annotations` returns `{dataset, revision, csrf_token, taxonomy}`. To save one record, `POST /api/annotations` with `Content-Type: application/json` and `X-RoleRadar-Token` from that response. Browser Origin must match the host. Body limit: 100,000 bytes at both Waitress and application layers.
+`GET /api/annotations` returns `{dataset, revision, csrf_token, taxonomy, review_summary}`. The same fields are returned after a successful save. `review_summary` contains declared human/synthetic/draft counts, first-five development progress, recorded median minutes (or null), known validation/leakage issues and a next step. It never scores accuracy or activates a model. To save one record, `POST /api/annotations` with `Content-Type: application/json` and `X-RoleRadar-Token` from that response. Browser Origin must match the host. Body limit: 100,000 bytes at both Waitress and application layers.
 
 Payload: `{revision, record_id, changes}`. Changes may include reviewer, split, cluster ID, notes, duration, reviewed flag and labels; source text cannot be edited. `reviewed=false` preserves unreviewed provenance. Marking a real review requires an identified human and valid spans. A process-owned file lock serializes writers across application instances; stale revisions or busy saves return 409. Previous revisions are retained before atomic file replacement.
 

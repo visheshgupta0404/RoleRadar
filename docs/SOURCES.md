@@ -63,3 +63,15 @@ Rechecked the official Himalayas API documentation and attribution terms at http
 Current served groups: 74 DE and 68 AI/ML across 100 employers. All have explicit India country evidence, source links and expiry metadata. The larger sample has only one explicitly junior/entry DE title and no explicitly junior/entry AI/ML titles. This does not establish absence of fresher hiring. Onsite/hybrid coverage and source diversity remain missing; no accuracy or representativeness improvement has been measured. No additional source, scraping service, paid account, API credential or recurring schedule was added.
 
 The database was backed up first. Integrity check, India-only report responses, ID preservation and the subsequent no-network cache guard were verified. Only aggregate evidence is committed in `audit/india-coverage-expansion-2026-10-20.json`; local databases and text stay ignored. The refresh script defaults to this five-page bound and retains a validated `-Pages 1..5` option.
+
+## Broader source screen — 20 October 2026
+
+Reviewed Hopin, Jobvetta, Remotive, Jobicy and The Muse for the missing India coverage. No additional connector or job-description corpus was added. Official links and bounded observations are in `audit/india-source-screen-2026-10-20.json`.
+
+- Hopin's OpenAPI CC-BY-4.0 declaration covers aggregate hiring statistics, explicitly excluding individual descriptions. Health/filters were checked; no listings collected. No matching DE/ML/AI role-filter entries in that response is not proof of absent jobs.
+- Jobvetta needs a registered API key and restricts bulk download/republication. No account or key was requested.
+- Remotive's API sharing language and general copying restrictions need reconciliation for retained descriptions. Remote-only listings also leave the onsite/hybrid gap.
+- Jobicy documents attributed app/research use, but its single current locations-taxonomy response had no explicit India entry. No job query followed and no APAC/Anywhere inference was substituted. This is not a claim that Jobicy has zero India-eligible jobs.
+- The Muse requires application registration; access and launch-cohort fit remain unverified.
+
+The project therefore continues with its existing limited Himalayas sample. The next executable validation step is human development review, not inflating source counts or presenting remote-only data as national coverage.

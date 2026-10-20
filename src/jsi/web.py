@@ -18,6 +18,7 @@ from .operations import health
 from .annotation import AnnotationStore, ConflictError
 from .extraction import TAXONOMY
 from .quality import quality
+from .review import readiness
 from .locking import BusyError
 from . import __version__
 
@@ -204,7 +205,11 @@ def create_app(database: Path, allowed_hosts=None, annotation_path: Path | None 
                     result = store.save(json.loads(environ["wsgi.input"].read(length)))
                 else:
                     raise ValueError("unsupported method")
-                result.update(csrf_token=csrf_token, taxonomy=sorted(TAXONOMY))
+                result.update(
+                    csrf_token=csrf_token,
+                    taxonomy=sorted(TAXONOMY),
+                    review_summary=readiness(result["dataset"]),
+                )
                 status, body, mime = (
                     200,
                     json.dumps(result).encode(),
