@@ -149,3 +149,8 @@ assert.ok(longSummary.every(item=>Array.from(item.text).length<=180));
 assert.ok(!JSON.stringify(longSummary).includes('\ufffd'));
 assert.deepEqual(jobSummary.summarize('No details provided.'),[{label:'Source highlight',text:'No details provided.'}]);
 console.log('Concise source highlights: bounded excerpts, negation, preferred context, no invented experience and empty data pass.');
+const joaExportPosting={...exportPosting,cluster_members:[{source:'joa',url:'https://example.test/employer-job'}]};
+const joaExportReport={...exportReport,postings:[joaExportPosting],source_attribution:[{id:'joa',name:'Job Opportunities API',credit:'Data: Job Opportunities API',attribution:'https://jobopportunitiesapi.org'}]};
+assert.match(exportsForUsers.jobRows(joaExportReport,[joaExportPosting],catalog,null)[1][7],/Data: Job Opportunities API \(https:\/\/jobopportunitiesapi.org\)/);
+assert.match(exportsForUsers.skillRows(joaExportReport,[{skill:'python',posting_count:1}],catalog,new Set())[1][9],/Data: Job Opportunities API/);
+assert.match(exportsForUsers.htmlReport(joaExportReport,catalog,new Set(),[]),/href="https:\/\/jobopportunitiesapi.org\/" rel="noopener noreferrer">Data: Job Opportunities API<\/a>/);

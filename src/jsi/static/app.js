@@ -97,7 +97,7 @@ function evidence(){
     });
     body.append(make('p',`Posted: ${date(p.posted_at)} · Collected: ${date(p.observed_at)} · Source expiry: ${p.expires_at?date(p.expires_at):'not provided'}`,'meta'));
     full.append(body);card.append(full);
-    const links=make('div',undefined,'source-links');p.cluster_members.forEach((m,i)=>links.append(safeLink(m.url,`View original on ${m.source==='himalayas'?'Himalayas':m.source}${i?' · additional source':''} ↗`)));card.append(links);el('evidence').append(card);
+    const links=make('div',undefined,'source-links');p.cluster_members.forEach((m,i)=>links.append(safeLink(m.url,`View original ${m.source==='himalayas'?'on Himalayas':m.source==='joa'?'at employer':`on ${m.source}`}${i?' · additional source':''} ↗`)));if(p.cluster_members.some(m=>m.source==='joa'))links.append(safeLink('https://jobopportunitiesapi.org','Data: Job Opportunities API'));card.append(links);el('evidence').append(card);
   });el('more').hidden=postings.length<=pageSize;
 }
 function renderSkills(){
@@ -128,17 +128,17 @@ function applyReport(){
   el('skills-context').textContent=`${roleName(data.filters.role)} · India · ${levelName(data.filters.level)} · ${data.postings.length} job ads`;
   el('mode').textContent=data.mode==='synthetic'
     ?'EXAMPLE ONLY · Fictional job ads. These are not real market findings.'
-    :`${data.coverage.posting_count} job ads · ${roleName(data.filters.role)} · Remote roles explicitly listing India.${data.coverage.posting_count<30?' Small sample: explore, not market-wide conclusions.':''}`;
+    :`${data.coverage.posting_count} job ads · ${roleName(data.filters.role)} · ${data.coverage.scope_note||'Limited India job sample.'}${data.coverage.posting_count<30?' Small sample: explore, not market-wide conclusions.':''}`;
   el('empty').hidden=Boolean(data.postings.length);
   el('next-help').hidden=!data.postings.length;
-  el('coverage-detail').textContent=`${data.coverage.source_record_count} source records, grouped into ${data.coverage.posting_count} job ads after consolidating identical text. Last collected: ${date(data.coverage.observed_to)}. Source expiry dates are available for ${data.coverage.source_expiry_known} of ${data.coverage.source_record_count} records; known expired ads are excluded. This sample does not cover all Indian jobs, onsite/hybrid work or fresher hiring.`;
+  el('coverage-detail').textContent=`${data.coverage.source_record_count} source records, grouped into ${data.coverage.posting_count} job ads after consolidating identical text. Last collected: ${date(data.coverage.observed_to)}. Source expiry dates are available for ${data.coverage.source_expiry_known} of ${data.coverage.source_record_count} records; known expired ads are excluded. This sample is not representative of all Indian jobs or fresher hiring; check source and work-mode coverage.`;
   el('freshness').textContent=data.coverage.observed_to&&Date.now()-new Date(data.coverage.observed_to).getTime()>48*3600000
     ?'This sample is more than 48 hours old. Original listings may have changed.'
     :'Original listings may have changed since collection. Check them before applying.';
   el('limitations').replaceChildren(...data.limitations.map(t=>make('li',t)));
   el('attribution').replaceChildren();
   data.source_attribution.forEach(source=>{
-    const paragraph=make('p');paragraph.append(safeLink(source.attribution,`Data source: ${source.name}`));
+    const paragraph=make('p');paragraph.append(safeLink(source.attribution,source.credit||`Data source: ${source.name}`));
     el('attribution').append(paragraph);
   });
   renderRecommendations();renderSkills();evidence();
@@ -150,7 +150,7 @@ function build(){
 function download(name,text,mime){const url=URL.createObjectURL(new Blob([text],{type:mime})),a=make('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function saveReport(){
   if(!state)return;const skills=RoleRadarInsights.countSkills(state.postings),next=RoleRadarInsights.nextSkills(skills,known);
-  const lines=['ROLERADAR — YOUR SKILL REPORT',`${roleName(state.filters.role)} | India | ${levelName(state.filters.level)}`,`Generated: ${date(new Date().toISOString())}`,`Job ads analyzed: ${state.postings.length}`,'',`Skills you selected: ${known.size?[...known].map(skillName).join(', '):'None — starting from scratch'}`,'','SKILLS TO INVESTIGATE',...next.slice(0,3).map((s,i)=>`${i+1}. ${skillName(s.skill)} — mentioned in ${s.posting_count} of ${state.postings.length} job ads.`),'','WHY THESE SKILLS?','Python and SQL foundations come first when present, then other skills are sorted by mentions. Negated mentions are excluded. Mentions are not proof of requirements.','','ORIGINAL JOB ADS',...state.postings.flatMap(p=>[`${p.title} — ${p.company}`,...p.cluster_members.map(m=>m.url)]),'','LIMITS','Remote roles explicitly listing India from a limited source sample; not all Indian jobs.','Your selected skills are self-reported. This report does not measure job readiness.','Automatic extraction is not yet human-validated. Check original descriptions before deciding.'];
+  const lines=['ROLERADAR — YOUR SKILL REPORT',`${roleName(state.filters.role)} | India | ${levelName(state.filters.level)}`,`Generated: ${date(new Date().toISOString())}`,`Job ads analyzed: ${state.postings.length}`,'',`Skills you selected: ${known.size?[...known].map(skillName).join(', '):'None — starting from scratch'}`,'','SKILLS TO INVESTIGATE',...next.slice(0,3).map((s,i)=>`${i+1}. ${skillName(s.skill)} — mentioned in ${s.posting_count} of ${state.postings.length} job ads.`),'','WHY THESE SKILLS?','Python and SQL foundations come first when present, then other skills are sorted by mentions. Negated mentions are excluded. Mentions are not proof of requirements.','','ORIGINAL JOB ADS',...state.postings.flatMap(p=>[`${p.title} — ${p.company}`,...p.cluster_members.map(m=>m.url)]),'','DATA SOURCES',...state.source_attribution.map(source=>`${source.credit||source.name}: ${source.attribution}`),'','LIMITS','Limited source sample of explicit India postings; not all Indian jobs.','Your selected skills are self-reported. This report does not measure job readiness.','Automatic extraction is not yet human-validated. Check original descriptions before deciding.'];
   if(!state.postings.length)lines.push('No ads matched: no learning priorities inferred.');
   download('RoleRadar-India-skill-report.txt',lines.join('\n'),'text/plain;charset=utf-8');
 }
@@ -195,7 +195,7 @@ async function navigate(destination,{push=true,focus=true}={}){
   el('error').hidden=true;
   document.querySelectorAll('[data-page]').forEach(page=>page.hidden=true);
   if(route.path==='/'){
-    setBusy(false);el('mode').textContent='India first · Remote roles explicitly listing India.';
+    setBusy(false);el('mode').textContent='India first · Explicit country evidence required.';
     showPage(route.path,focus);return;
   }
   setBusy(true);
@@ -205,7 +205,7 @@ async function navigate(destination,{push=true,focus=true}={}){
         const sample=await requestReport('all','all');
         if(revision!==routeRevision)return;
         catalog=sample.taxonomy;
-        el('mode').textContent=sample.mode==='synthetic'?'EXAMPLE ONLY · Fictional job ads.':`${sample.coverage.posting_count} collected job ads available · Remote roles explicitly listing India.`;
+        el('mode').textContent=sample.mode==='synthetic'?'EXAMPLE ONLY · Fictional job ads.':`${sample.coverage.posting_count} collected India job ads available · Check work arrangements in each listing.`;
       }else el('mode').textContent='Set your target and skills, then build your report.';
     }else{
       const role=el('role').value,level=el('level').value;

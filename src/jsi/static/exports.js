@@ -28,8 +28,8 @@ const RoleRadarExports = {
       ${report.mode==='synthetic'?'<p class="demo"><strong>EXAMPLE ONLY — fictional job ads.</strong></p>':''}
       <h2>Your skill learning map</h2>${reportFlow.html(reportFlow.model(report,catalog,known,priorities))}
       <details class="evidence-examples"><summary>Job examples behind these options</summary><div class="cards">${cards||'<p>No learning priorities can be inferred from this selection.</p>'}</div></details>
-      <section class="limits"><h2>Read these results responsibly</h2><ul><li>Remote roles explicitly listing India from a limited source sample; this does not cover all Indian hiring.</li><li>Mentions are not confirmed requirements. Automatic extraction is not human-validated.</li><li>Identical descriptions are grouped; groups are not independently verified unique vacancies.</li><li>Check the original ads for expiry, experience, working hours and eligibility. This report does not measure job readiness.</li></ul><details><summary>All data limitations</summary><ul>${(report.limitations||[]).map(text=>`<li>${escape(text)}</li>`).join('')}</ul></details></section>
-      <footer>Sources: ${report.source_attribution.map(source=>link(source.attribution,source.name)).join(' · ')}<p>Open this report in your browser to read or print it. Choose Save as PDF in the print dialog for a PDF copy.</p></footer></main></body></html>`;
+      <section class="limits"><h2>Read these results responsibly</h2><ul><li>Limited India source sample; this does not cover all Indian hiring.</li><li>Mentions are not confirmed requirements. Automatic extraction is not human-validated.</li><li>Identical descriptions are grouped; groups are not independently verified unique vacancies.</li><li>Check the original ads for expiry, experience, working hours and eligibility. This report does not measure job readiness.</li></ul><details><summary>All data limitations</summary><ul>${(report.limitations||[]).map(text=>`<li>${escape(text)}</li>`).join('')}</ul></details></section>
+      <footer>Sources: ${report.source_attribution.map(source=>link(source.attribution,source.credit||source.name)).join(' · ')}<p>Open this report in your browser to read or print it. Choose Save as PDF in the print dialog for a PDF copy.</p></footer></main></body></html>`;
   },
   csv(rows) {
     const cell = value => {
@@ -51,8 +51,8 @@ const RoleRadarExports = {
         report.postings.length, report.postings.length ? +(100 * item.posting_count / report.postings.length).toFixed(1) : 0,
         known.has(item.skill) ? 'Yes (self-reported)' : 'No', this.role(report.filters.role),
         this.level(report.filters.level), report.coverage.observed_to,
-        report.source_attribution.map(source => source.name).join('; '),
-        'Remote roles explicitly listing India; limited source sample',
+        report.source_attribution.map(source => source.credit ? source.credit+' ('+source.attribution+')' : source.name).join('; '),
+        'Explicit India postings; limited source sample',
         'Mentions are not confirmed requirements. Automatic extraction is not human-validated.',
         report.mode === 'synthetic' ? 'Fictional demo data' : 'Collected source ads',
       ]),
@@ -67,10 +67,10 @@ const RoleRadarExports = {
         [...new Set(posting.visible_mentions.filter(m => !m.negated).map(m => labels.get(m.skill) || m.skill))].join('; '),
         Array.from(posting.clean_text).slice(0, 280).join('') + (Array.from(posting.clean_text).length > 280 ? '…' : ''),
         posting.cluster_members.map(member => member.url).join('\n'),
-        [...new Set(posting.cluster_members.map(member => member.source))].join('; '),
+        [...new Set(posting.cluster_members.map(member => {const source=report.source_attribution.find(s=>s.id===member.source);return source?.credit?`${source.credit} (${source.attribution})`:member.source;}))].join('; '),
         posting.posted_at, posting.observed_at, posting.expires_at,
         this.role(report.filters.role), this.level(report.filters.level), selected ? labels.get(selected) || selected : 'All skills',
-        'Remote roles explicitly listing India; check the original ad for eligibility and current status',
+        'Explicit India postings; check original work mode, eligibility and current status',
         report.mode === 'synthetic' ? 'Fictional demo data' : 'Collected source ads',
       ]),
     ];

@@ -8,7 +8,7 @@ import re
 import time
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 
 from .contracts import timestamp
 from .pipeline import ingest_rows
@@ -16,6 +16,14 @@ from .storage import connect
 from .locking import exclusive
 
 SOURCES = {
+    "joa": {
+        "url": "https://api.jobopportunitiesapi.org/v1/jobs",
+        "name": "Job Opportunities API",
+        "credit": "Data: Job Opportunities API",
+        "attribution": "https://jobopportunitiesapi.org",
+        "license": "API terms permit retained analysis/display within the account's record allowance",
+        "geography": "India only; source-published country required; work arrangements vary",
+    },
     "himalayas": {
         "url": "https://himalayas.app/jobs/api/search",
         "name": "Himalayas",
@@ -43,15 +51,24 @@ RELEVANT = re.compile(
 )
 
 
-def fetch_json(url: str, attempts: int = 3):
+class _NoCredentialRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise HTTPError(
+            req.full_url, code, "authenticated redirect refused", headers, fp
+        )
+
+
+def fetch_json(url: str, attempts: int = 3, *, headers: dict | None = None):
     for attempt in range(attempts):
         try:
-            with urlopen(
+            opener = build_opener(_NoCredentialRedirect()).open if headers else urlopen
+            with opener(
                 Request(
                     url,
                     headers={
                         "User-Agent": "RoleRadar/0.3 personal-research",
                         "Accept": "application/json",
+                        **(headers or {}),
                     },
                 ),
                 timeout=20,
@@ -219,6 +236,8 @@ def collect(
     *,
     respect_cache: bool = True,
 ) -> dict:
+    if source == "joa":
+        raise ValueError("use collect-joa with an explicit record budget")
     if source not in SOURCES or not 1 <= pages <= 5:
         raise ValueError("unknown source or invalid page limit (1–5)")
     with exclusive(database.with_suffix(".collect.lock")):

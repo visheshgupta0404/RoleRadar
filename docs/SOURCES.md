@@ -1,5 +1,13 @@
 # Source register and feasibility decisions
 
+## Additional India source checkpoint — 20 October 2026
+
+Himalayas collection correctly returned cached/no network: its next daily refresh is eligible on 21 October at 10:22 IST. A JobTech query using its official India country concept returned zero live hits; no overseas jobs were substituted.
+
+**Job Opportunities API** now has a budgeted, tested connector awaiting a real user key and first cohort check. Its [terms](https://jobopportunitiesapi.org/terms) explicitly permit retention, analyses and product display on the free Explore plan within record limits, with visible linked `Data: Job Opportunities API` credit and takedown handling. The [published free plan](https://jobopportunitiesapi.org/docs/account/plans) allows 1,000 returned records/month (including rereads), with no card. Public country metadata reported 66,376 live India rows, 58,843 with descriptions and 3,536 employers; these are all-role upstream counts, not retained or DE/ML-validated rows. The pipeline requires source-published country/description and keeps inferred country out. Source-published work mode is retained; no onsite/hybrid coverage is claimed before actual collection. See JOA_SETUP.md and `audit/india-additional-data-2026-10-20.json`.
+
+LocoJobs was not retained: its developer rules discourage long storage, and most roles have confidential agency employers. Indian API requires a key and durable-use terms were not established in this check. No job descriptions from these candidates were saved. No paid plan, account or message was created on the user's behalf.
+
 Review started 16 October 2026; inspect audit/latest.json for actual UTC fetch time. Parent observations are historical context, not this run's measurements.
 
 | Source | Evidence and use decision |

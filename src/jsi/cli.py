@@ -60,6 +60,10 @@ def main() -> int:
         "--source", choices=("himalayas", "jobtech", "remoteok"), default="himalayas"
     )
     collector.add_argument("--pages", type=int, default=2)
+    joa = sub.add_parser(
+        "collect-joa", help="budgeted India collection using local JOA_API_KEY"
+    )
+    joa.add_argument("--records", type=int, default=100)
     collector.add_argument(
         "--force-refresh",
         action="store_true",
@@ -127,6 +131,10 @@ def main() -> int:
                 args.split,
                 load(args.model) if args.model else None,
             )
+        elif args.command == "collect-joa":
+            from .joa import collect_joa
+
+            result = collect_joa(args.database, args.records)
         elif args.command == "collect":
             result = collect(
                 args.database,

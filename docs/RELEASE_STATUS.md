@@ -11,13 +11,15 @@ Updated 20 October 2026. Working local India-first MVP; not a validated ML produ
 - Real Waitress HTTP test accepts a 4,000-character draft note, rejects an oversized body and leaves the synthetic review unreviewed. The local research API cannot bind publicly through the CLI.
 - Dictionary/rules/classifier evaluation, provenance/overlap guards and a reproducible extractor benchmark; synthetic benchmarks remain blocked for real-model release review. Draft readiness checks and first-five human progress are available in the local annotation workspace.
 - Typed India warehouse, online backup and a successful 87-record restore drill. Optional DuckDB/serve checks are installed locally.
-- 75 Python tests, frontend calculation checks, lint/format and a release-check script. Functional release 2ff517e passed hosted Python 3.11–3.14 verification/package jobs and Docker readiness/India demo smoke; see https://github.com/visheshgupta0404/RoleRadar/actions/runs/39391945215 .
+- 85 current Python tests, frontend calculation checks, lint/format and a release-check script. Earlier functional release 2ff517e passed hosted Python 3.11–3.14 verification/package jobs and Docker readiness/India demo smoke; see https://github.com/visheshgupta0404/RoleRadar/actions/runs/39391945215 . Current source-preparation release CI is checked after push.
 
 ## Data evidence
 
 The 20 October expansion serves 142 India ads: 74 DE and 68 ML/AI across 100 employers, remote-only from Himalayas. All have explicit India evidence, links and expiry metadata. Only one DE title and zero ML titles explicitly indicate junior/entry level; this is a sampling limitation, not a national hiring conclusion. The 30 DE development drafts remain unreviewed and extraction accuracy is unknown. The last backup/restore drill and warehouse export used the earlier 87-record snapshot, not all 142 current records.
 
 A further five-source documentation/metadata screen added no connector or job descriptions: rights/access or explicit India coverage were unresolved. See `audit/india-source-screen-2026-10-20.json`. Draft readiness validation found no current structural/leakage issues, but cannot establish human truth or independent sampling.
+
+The later Job Opportunities API screen established retained-use terms and a free-key path. A budgeted connector is now implemented and mock-tested, with backup and linked credit, but no live rows have been imported until the user configures a key and the initial DE/ML pilot passes. The source's all-role India statistics do not change the 142-ad local sample. See JOA_SETUP.md.
 
 ## Still required
 

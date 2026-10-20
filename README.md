@@ -56,6 +56,8 @@ This opens the existing local data, not a fresh fetch. The review workspace is h
 
 ## Refresh data deliberately
 
+**Additional source prepared:** [Job Opportunities API setup](docs/JOA_SETUP.md). Its free key permits a budgeted India pilot; configure `JOA_API_KEY` in the local ignored `.env`, then run `scripts/collect-joa.ps1 -Records 100`. The connector is tested with synthetic source responses; no JOA records have been imported until the real key and pilot succeed. Provider-wide India totals are not this project's data. More records do not establish ML accuracy.
+
 ```powershell
 .\scripts\refresh.ps1
 ```

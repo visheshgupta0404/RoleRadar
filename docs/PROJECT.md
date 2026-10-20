@@ -1,5 +1,9 @@
 # Project contract and staged delivery
 
+## Additional India data checkpoint — 20 October 2026
+
+The next source is a manual, budgeted Job Opportunities API pilot, pending the user's free key. The connector is contract/recovery-tested, backs up before collection, preserves upstream provider/listing identity and requires published India country and description provenance. Page/record budgets and rate-limit handling protect the free allowance. Site/export attribution and work-mode wording support a mixed India sample without claiming new coverage before import. Default Himalayas collection remains daily-cache guarded; another same-day request correctly added nothing. No model was trained, human labels changed or prediction accuracy claimed. Live DE/ML relevance/completeness and quantity remain unmeasured until the first keyed run.
+
 Finalized 2026-10-16. Audience: a third-year student building data engineering and ML engineering evidence. This is a skill-intelligence project, not a generic job board.
 
 ## Scope and reporting rules

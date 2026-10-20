@@ -1,5 +1,12 @@
 # Verification — 18 October 2026
 
+## Additional India source readiness — 20 October 2026
+
+- 85 Python tests and the frontend/lint/format/syntax/synthetic benchmark checks pass. JOA synthetic response tests cover explicit published India versus inferred/foreign geography, unknown work mode, date-only handling, bounded records and pages, opaque/repeated cursors, backup/idempotency, failed-page rollback, schema/URL errors, no-key/no-write behavior and credential redirect refusal. Synthetic declarations are not real imported jobs or ML accuracy evidence. PowerShell collection script parses successfully.
+- Linked provider credit is checked in HTML and CSV exports. Report coverage now records actual work-mode counts; source text/status/data are not guessed to manufacture onsite coverage. Live existing data remains 74 DE + 68 ML, all Himalayas/remote.
+- Same-day Himalayas refresh returned cached/no network. JobTech's official India concept query returned zero live hits. JOA country statistics/terms/spec were checked without a key or listing-text retention; the real keyed pilot remains pending. Local `.env` is ignored and its content is never part of verification output.
+- No additional real records, human labels, trained recommendation model or prediction accuracy were produced by these preparation checks. See JOA_SETUP.md and `audit/india-additional-data-2026-10-20.json`. Hosted CI must be checked for this commit after push; older checkpoints below retain their original evidence.
+
 ## Concise job highlights checkpoint — 20 October 2026
 
 - 75 Python tests, frontend regression checks, lint/format, JavaScript syntax and synthetic benchmark pass. New summary cases cover five-point/180-code-point limits, flattened source headings, preferred context, retained negation, empty input and Unicode clipping. No summary completeness or accuracy metric is claimed.

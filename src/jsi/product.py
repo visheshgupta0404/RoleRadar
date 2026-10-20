@@ -139,6 +139,14 @@ def dashboard(
             "SELECT COUNT(DISTINCT substr(observed_at,1,10)) FROM posting_versions"
         ).fetchone()[0]
     taxonomy = TAXONOMY if extractor == "rules" else ALIASES
+    remote_only = bool(selected_records) and all(
+        p["work_mode"] == "remote" for p in selected_records
+    )
+    scope_note = (
+        "Remote roles explicitly listing India."
+        if remote_only
+        else "Explicit India postings; work arrangements vary or are unspecified."
+    )
     return {
         "product": "RoleRadar",
         "market": market,
@@ -157,6 +165,8 @@ def dashboard(
         if extractor == "rules"
         else "dictionary baseline",
         "coverage": {
+            "scope_note": scope_note,
+            "work_mode_counts": dict(Counter(p["work_mode"] for p in selected_records)),
             "posting_count": len(selected),
             "source_record_count": len(selected_records),
             "source_expiry_known": expiry_known,
@@ -222,7 +232,9 @@ def dashboard(
             if key in {p["source"] for p in selected_records}
         ],
         "limitations": [
-            "India launch: current live coverage is remote roles explicitly listing India, not all Indian onsite/hybrid or fresher hiring. Country listing does not guarantee individual eligibility.",
+            "India launch: "
+            + scope_note
+            + " Limited source sample, not representative of Indian hiring or fresher demand. Country listing does not guarantee individual eligibility.",
             "Exact text consolidation is an estimate, not proof of unique vacancies; fuzzy candidates are never auto-merged.",
             "Role and seniority matching use titles; location labels do not establish eligibility.",
             "English-likely is a heuristic, not a verified language label. English rules abstain on other languages.",

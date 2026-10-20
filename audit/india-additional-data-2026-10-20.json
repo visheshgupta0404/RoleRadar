@@ -1,0 +1,25 @@
+{
+  "checked_on": "2026-10-20",
+  "new_real_records_imported": 0,
+  "existing_served_snapshot": {"data_engineering": 74, "ai_ml_engineering": 68, "source": "himalayas"},
+  "himalayas_refresh": {"status": "cached", "fetched": false, "next_eligible_india_time": "2026-10-21T10:22:37+05:30", "docs": "https://github.com/Himalayas-App/remote-jobs-api"},
+  "jobtech_india_check": {"country_concept": "mCdG_xuR_qwD", "country_iso": "IN", "country_label": "Indien", "returned": 0, "total": 0, "decision": "No India job corpus or connector change", "docs": ["https://data.jobtechdev.se/dataset/job-ads/", "https://taxonomy.api.jobtechdev.se/v1/taxonomy/openapi.json", "https://jobsearch.api.jobtechdev.se/swagger.json"]},
+  "joa": {
+    "terms": "https://jobopportunitiesapi.org/terms",
+    "plans": "https://jobopportunitiesapi.org/docs/account/plans",
+    "spec": "https://jobopportunitiesapi.org/openapi.json",
+    "statistics_endpoint": "https://api.jobopportunitiesapi.org/public/coverage/countries",
+    "provider_reported_india_all_roles": {"live": 66376, "described": 58843, "employers": 3536},
+    "published_free_allowance": "1000 returned records per month; rereads count; no card",
+    "retention_display": "Terms permit stored analyses and product display with linked Data: Job Opportunities API credit, within account record limits and subject to takedowns",
+    "implementation": "Budgeted connector, key configuration slot, backups, strict country/description provenance, cursor/recovery tests and attribution implemented",
+    "live_import_status": "awaiting user key and actual DE/ML pilot; no live listing rows fetched",
+    "planned_initial_budget": 100,
+    "accuracy": null
+  },
+  "other_candidates": [
+    {"source": "LocoJobs", "docs": "https://locojob.com/developers", "decision": "Not retained: API says not to store results for long; agency-employer confidentiality and durable analysis fit need clarification"},
+    {"source": "Indian API", "docs": "https://indianapi.in/documentation/jobs-api", "decision": "No key or corpus; retained-use terms not established in this check"}
+  ],
+  "limits": "Provider statistics are not imported rows, relevant-role counts, independent unique vacancies, human labels or prediction accuracy. No new paid subscription, schedule or model training."
+}
