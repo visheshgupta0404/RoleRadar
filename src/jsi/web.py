@@ -42,6 +42,7 @@ FILES = {
     "/roleradar-logo.svg": ("roleradar-logo.svg", "image/svg+xml"),
     "/annotate": ("annotate.html", "text/html"),
     "/annotation.js": ("annotation.js", "text/javascript"),
+    "/annotation-text.js": ("annotation-text.js", "text/javascript"),
 }
 HEADERS = [
     ("Cache-Control", "no-store"),

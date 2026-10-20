@@ -7,10 +7,10 @@ Status: tooling implemented; no human gold labels or measured extraction accurac
 The local file `data/annotations/india-development-pilot.json` contains 30 unreviewed India DE examples. Launch RoleRadar and open http://127.0.0.1:8765/annotate . This research workspace is separate from the normal job-seeker report.
 
 1. Review the first five examples to check the instructions and measure actual time. Enter a reviewer identifier and keep the split as development.
-2. Read the whole description. Highlight a skill mention, or locate its exact text with **Use next match**. Choose its canonical ID and requirement class, then add the label. Repeat for every mention, including repeated occurrences.
+2. Read the whole description in the formatted reader. Highlight a complete skill mention, or locate its exact text with **Find next**. Choose its consistent skill ID and context class in the adjacent editor, then **Add mention**. Repeat for every mention, including repeated occurrences. Broken-word selections are rejected; surrounding whitespace is trimmed. The tool does not decide whether the selected words are a genuine skill.
 3. Required means explicitly essential; preferred means optional/nice-to-have; mentioned means context or a technology-stack reference; unclear means insufficient or conflicting context. Record explicit negation separately.
 4. Check the suggested cluster ID: exact-text grouping does not establish a verified job family. Keep near-duplicate/repost families in one split.
-5. Record time and ambiguity notes, confirm actual human review and save. A saved draft without confirmation remains unreviewed. Source text is immutable and saved revisions are retained.
+5. Record time and ambiguity notes under **Finish your review**, confirm actual human review and save. A saved draft without confirmation remains unreviewed. Source text is immutable and saved revisions are retained. Job-family IDs and split controls are under **Evaluation settings**; the source fingerprint is under **Source & technical details**.
 
 Use **Next unreviewed example** to return to the first unfinished record. The progress panel counts valid declared human reviews separately from synthetic records and shows recorded timing only. Do not mark a record reviewed until you have read the entire description and checked all mentions. Draft saves do not count as reviews.
 

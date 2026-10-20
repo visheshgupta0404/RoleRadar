@@ -61,6 +61,10 @@ def main():
         ("flow_js_syntax", [node, "--check", "src/jsi/static/flow.js"]),
         ("annotation_js_syntax", [node, "--check", "src/jsi/static/annotation.js"]),
         (
+            "annotation_text_js_syntax",
+            [node, "--check", "src/jsi/static/annotation-text.js"],
+        ),
+        (
             "synthetic_benchmark",
             [
                 sys.executable,

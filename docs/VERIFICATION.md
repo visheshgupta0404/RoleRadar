@@ -1,5 +1,11 @@
 # Verification — 18 October 2026
 
+## Review workspace usability checkpoint — 20 October 2026
+
+- 75 Python checks, frontend regressions, lint/format, all JavaScript syntax checks and synthetic benchmark pass. New frontend cases cover lossless Markdown/paragraph/bullet segmentation, Unicode evidence offsets, whitespace trimming, C++/C# and partial-word/surrogate rejection.
+- Live browser verified the Delphic Global description renders named sections and bullets, while hashes/settings stay collapsed. Exact Python/SQL find and partial QL rejection were checked without saving labels. The reader's DOM text SHA-256 matches the original Delphic fingerprint `327bb63724df1cdea56b76da9ed5126c83cb2a0ec8e1f604dfee9f27a3b45fe7`. Desktop width/content: 1365/1350; mobile: 390/375, no horizontal overflow. Temporary viewport overrides reset. Screenshot is retained locally in `work/review-redesign/delphic-review.jpg`. The unchanged local pilot fingerprint confirms no saved annotations were modified.
+- This changes presentation and selection handling only. It does not establish human labels or extraction accuracy. Hosted CI evidence below applies to its stated functional commit.
+
 ## Current checkpoint — 20 October 2026: human review readiness
 
 - 75 Python tests pass with zero skips, including real Waitress draft GET/save responses with review progress, invalid-span rejection in preflight, unreviewed-draft immutability, synthetic-versus-human declarations, explicit timing, duplicate IDs and cross-split family/text/source-version checks. Fixture human declarations are synthetic test inputs, never genuine evaluation labels.

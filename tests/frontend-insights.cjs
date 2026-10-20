@@ -108,3 +108,28 @@ const complete=flow.model(flowReport,catalog,new Set(['python','sql','spark']),[
 assert.match(complete.ending,/All detected skills are selected/);
 assert.ok(!flow.html({...map,skills:['<img src=x onerror=alert(1)>']}).includes('<img'));
 console.log('Personal flow passed: selected-skill exclusion, evidence links, alternatives, empty samples, and safe rendering.');
+
+// Annotation reading breaks must never change immutable text or Python offsets.
+const annotationText=require('../src/jsi/static/annotation-text.js');
+for(const source of ['','  Requirements: Python\tand SQL.\nBenefits: Remote.  ', '🚀 Python. '.repeat(90)+'Qualifications: C++, C# and SQL.', '<script>source text</script>']) {
+  const blocks=annotationText.blocks(source);
+  assert.equal(blocks.map(block=>block.text).join(''),source);
+  blocks.forEach(block=>assert.equal(source.slice(block.start,block.end),block.text));
+}
+const source='🚀 Build Python and SQL pipelines. Python is preferred.';
+assert.deepEqual(annotationText.span(source,9,15),{start:8,end:14,evidence:'Python'});
+assert.equal(annotationText.span(source,10,15),null); // broken first word
+assert.equal(annotationText.span(source,9,14),null); // broken last word
+assert.equal(annotationText.span(source,1,2),null); // half an emoji
+assert.equal(annotationText.span(source,-1,4),null);
+assert.equal(annotationText.span(source,3,3),null);
+assert.deepEqual(annotationText.span('  SQL  ',0,7),{start:2,end:5,evidence:'SQL'});
+assert.deepEqual(annotationText.span('C++ and C#',0,3),{start:0,end:3,evidence:'C++'});
+assert.deepEqual(annotationText.span('C++ and C#',8,10),{start:8,end:10,evidence:'C#'});
+assert.equal(annotationText.span('PostgreSQL',7,10),null);
+console.log('Annotation text: lossless reading breaks, Unicode offsets and partial-word rejection pass.');
+const flattened='## Company OverviewExample builds data.## Job TitleData Engineer## LocationIndia## Key Responsibilities* Build SQL pipelines.* Use Python.## Required Skills* SQL and Python.';
+const markdownBlocks=annotationText.blocks(flattened);
+assert.equal(markdownBlocks.map(block=>block.text).join(''),flattened);
+assert.equal(markdownBlocks.filter(block=>block.kind==='heading').length,5);
+assert.equal(markdownBlocks.filter(block=>block.kind==='bullet').length,3);

@@ -3,6 +3,21 @@ const el=id=>document.getElementById(id);
 let state=null,current=null,labels=[],span=null,token=null,dirty=false;
 const node=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
 function status(text,error=false){el('annotation-status').textContent=text;el('annotation-status').className=error?'error':'notice';}
+function selectedSpan(value,invalid=false){
+  span=value;
+  el('selected-span').textContent=value?`“${value.evidence}”`:invalid?'Choose a complete skill name, without cutting through a word.':'Select a skill name to get started.';
+  el('add-label').disabled=!span||!el('skill-id').value.trim();
+}
+function renderText(){
+  el('annotation-text').replaceChildren(...RoleRadarAnnotationText.blocks(current.text).map(block=>{
+    const paragraph=node('p'),heading=block.text.match(/^(?:Responsibilities|Requirements|Qualifications|Benefits|About the role|About us|What you will do|What you bring|Preferred qualifications|Minimum qualifications|Job description|Summary):/i);
+    const marker=block.kind==='heading'?block.text.match(/^#{2,6}\s*/)?.[0]:block.kind==='bullet'?block.text.match(/^(?:\*\s+|•\s*)/)?.[0]:null;
+    if(marker){const hidden=node('span',marker);hidden.className='source-marker';hidden.setAttribute('aria-hidden','true');paragraph.className=`source-${block.kind}`;paragraph.append(hidden,node(block.kind==='heading'?'strong':'span',block.text.slice(marker.length)));}
+    else if(heading)paragraph.append(node('strong',heading[0]),document.createTextNode(block.text.slice(heading[0].length)));
+    else paragraph.textContent=block.text;
+    return paragraph;
+  }));
+}
 function reviewProgress(){
   const summary=state.review_summary;
   el('record').replaceChildren(...state.dataset.records.map((r,i)=>{
@@ -15,37 +30,45 @@ function reviewProgress(){
 }
 function renderLabels(){
   el('annotation-labels').replaceChildren();
-  labels.forEach((label,index)=>{const row=node('p');const remove=node('button','Remove');remove.type='button';remove.className='secondary';remove.addEventListener('click',()=>{labels.splice(index,1);dirty=true;renderLabels();});row.append(document.createTextNode(`${label.evidence} → ${label.skill} · ${label.requirement_class}${label.negated?' · negated':''} [${label.start}, ${label.end}) `),remove);el('annotation-labels').append(row);});
-  if(!labels.length)el('annotation-labels').append(node('p','No labels added. Review all text before confirming an empty record.'));
+  el('label-count').textContent=labels.length;
+  labels.forEach((label,index)=>{const row=node('div');row.className='review-label';const copy=node('div');copy.append(node('strong',label.evidence),node('small',`${label.skill} · ${label.requirement_class}${label.negated?' · explicitly not required':''}`));const remove=node('button','Remove');remove.type='button';remove.className='secondary';remove.setAttribute('aria-label',`Remove ${label.evidence} mention ${index+1}`);remove.addEventListener('click',()=>{labels.splice(index,1);dirty=true;renderLabels();});row.append(copy,remove);el('annotation-labels').append(row);});
+  if(!labels.length)el('annotation-labels').append(node('p','No mentions yet. Select a skill in the description to add your first label.'));
 }
 function show(){
   current=state.dataset.records.find(r=>r.id===el('record').value);if(!current)return;
   labels=structuredClone(current.labels);span=null;dirty=false;
   el('record-title').textContent=current.title||current.id;
-  el('record-meta').textContent=`${current.company||''} · ${current.source||''} · text SHA ${current.text_sha256.slice(0,16)}`;
-  el('annotation-text').value=current.text;el('split').value=current.split;
+  el('record-meta').textContent=[current.company,current.source?`Source: ${current.source}`:''].filter(Boolean).join(' · ');
+  el('record-provenance').textContent=`Source: ${current.source||'Not supplied'} · Posting ID: ${current.source_id||'Not supplied'} · Text SHA-256: ${current.text_sha256}`;
+  renderText();el('split').value=current.split;
   el('annotator').value=current.annotator||el('annotator').value;
   el('cluster-id').value=current.cluster_id||current.suggested_cluster_id||current.id;
   el('annotation-notes').value=current.notes||'';el('minutes').value=current.minutes_spent??'';
-  el('reviewed').checked=current.reviewed;el('selected-span').textContent='No text selected';renderLabels();
+  el('reviewed').checked=current.reviewed;el('skill-id').value='';el('mention-text').value='';el('label-class').value='unclear';el('negated').checked=false;selectedSpan(null);renderLabels();
 }
 async function load(){
   try{const response=await fetch('/api/annotations');if(!response.ok)throw new Error();state=await response.json();token=state.csrf_token;
     el('skill-taxonomy').replaceChildren(...state.taxonomy.map(s=>{const option=node('option');option.value=s;return option;}));
-    el('annotation-workspace').hidden=!state.dataset.records.length;reviewProgress();show();status(`${state.dataset.records.filter(r=>r.reviewed).length}/${state.dataset.records.length} reviewed. Keep development and held-out job clusters separate.`);
+    el('annotation-workspace').hidden=!state.dataset.records.length;reviewProgress();show();status('Choose a job, then select the skill mentions you find. Your saved work stays in this local review file.');
   }catch{status('No annotation file is available. Start the server with --annotations pointing to a prepared draft. Reload after correcting configuration.',true);el('annotation-workspace').hidden=true;}
 }
-function selection(){const area=el('annotation-text'),start=area.selectionStart,end=area.selectionEnd;if(start===end){span=null;return;}
-  span={start:Array.from(area.value.slice(0,start)).length,end:Array.from(area.value.slice(0,end)).length,evidence:area.value.slice(start,end)};
-  el('selected-span').textContent=`Selected: “${span.evidence}” [${span.start}, ${span.end})`;
+function selection(){
+  if(!current)return;
+  const reader=el('annotation-text'),selection=window.getSelection();
+  if(!selection?.rangeCount||!reader.contains(selection.anchorNode)||!reader.contains(selection.focusNode))return;
+  if(selection.isCollapsed){selectedSpan(null);return;}
+  const range=selection.getRangeAt(0),prefix=range.cloneRange();prefix.selectNodeContents(reader);prefix.setEnd(range.startContainer,range.startOffset);
+  const start=prefix.toString().length,end=start+range.toString().length;
+  selectedSpan(RoleRadarAnnotationText.span(current.text,start,end),true);
 }
-el('annotation-text').addEventListener('select',selection);
+document.addEventListener('selectionchange',selection);
+el('skill-id').addEventListener('input',()=>{el('add-label').disabled=!span||!el('skill-id').value.trim();});
 el('add-label').addEventListener('click',()=>{
   const skill=el('skill-id').value.trim(),category=el('label-class').value,negated=el('negated').checked;
   if(!span||!skill){status('Select a skill mention and enter its canonical ID.',true);return;}
   if(negated&&category==='required'){status('A negated skill cannot be required. Choose the appropriate context class.',true);return;}
   if(labels.some(l=>l.start===span.start&&l.end===span.end&&l.skill===skill)){status('That span is already labeled.',true);return;}
-  labels.push({...span,skill,requirement_class:category,negated});dirty=true;renderLabels();status('Label added locally. Save your review to persist it.');
+  labels.push({...span,skill,requirement_class:category,negated});dirty=true;renderLabels();selectedSpan(null);status('Mention added. Save your review or draft to keep it.');
 });
 el('save-labels').addEventListener('click',async()=>{
   if(!current)return;el('save-labels').disabled=true;
@@ -67,8 +90,12 @@ el('find-mention').addEventListener('click',()=>{
   const from=span?Array.from(current.text).slice(0,span.end).join('').length:0;
   let start=current.text.indexOf(needle,from);if(start<0)start=current.text.indexOf(needle);
   if(start<0){status('That exact text was not found. Check capitalization and spacing.',true);return;}
-  span={start:Array.from(current.text.slice(0,start)).length,end:Array.from(current.text.slice(0,start+needle.length)).length,evidence:needle};
-  el('selected-span').textContent=`Selected: “${span.evidence}” [${span.start}, ${span.end})`;
+  selectedSpan(RoleRadarAnnotationText.span(current.text,start,start+needle.length),true);
+  if(span){
+    const reader=el('annotation-text'),walker=document.createTreeWalker(reader,NodeFilter.SHOW_TEXT);let offset=0,first=null,last=null,item;
+    while((item=walker.nextNode())){const next=offset+item.textContent.length;if(!first&&start<next)first={item,offset:start-offset};if(start+needle.length<=next){last={item,offset:start+needle.length-offset};break;}offset=next;}
+    if(first&&last){const range=document.createRange();range.setStart(first.item,first.offset);range.setEnd(last.item,last.offset);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);first.item.parentElement.scrollIntoView({block:'nearest'});}
+  }
 });
 
 el('next-unreviewed').addEventListener('click',()=>{
