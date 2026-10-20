@@ -1,25 +1,224 @@
 {
   "checked_on": "2026-10-20",
-  "new_real_records_imported": 0,
-  "existing_served_snapshot": {"data_engineering": 74, "ai_ml_engineering": 68, "source": "himalayas"},
-  "himalayas_refresh": {"status": "cached", "fetched": false, "next_eligible_india_time": "2026-10-21T10:22:37+05:30", "docs": "https://github.com/Himalayas-App/remote-jobs-api"},
-  "jobtech_india_check": {"country_concept": "mCdG_xuR_qwD", "country_iso": "IN", "country_label": "Indien", "returned": 0, "total": 0, "decision": "No India job corpus or connector change", "docs": ["https://data.jobtechdev.se/dataset/job-ads/", "https://taxonomy.api.jobtechdev.se/v1/taxonomy/openapi.json", "https://jobsearch.api.jobtechdev.se/swagger.json"]},
+  "new_real_records_imported": 44,
+  "himalayas_refresh": {
+    "status": "cached",
+    "fetched": false,
+    "next_eligible_india_time": "2026-10-21T10:22:37+05:30",
+    "docs": "https://github.com/Himalayas-App/remote-jobs-api"
+  },
+  "jobtech_india_check": {
+    "country_concept": "mCdG_xuR_qwD",
+    "country_iso": "IN",
+    "country_label": "Indien",
+    "returned": 0,
+    "total": 0,
+    "decision": "No India job corpus or connector change",
+    "docs": [
+      "https://data.jobtechdev.se/dataset/job-ads/",
+      "https://taxonomy.api.jobtechdev.se/v1/taxonomy/openapi.json",
+      "https://jobsearch.api.jobtechdev.se/swagger.json"
+    ]
+  },
   "joa": {
     "terms": "https://jobopportunitiesapi.org/terms",
     "plans": "https://jobopportunitiesapi.org/docs/account/plans",
     "spec": "https://jobopportunitiesapi.org/openapi.json",
     "statistics_endpoint": "https://api.jobopportunitiesapi.org/public/coverage/countries",
-    "provider_reported_india_all_roles": {"live": 66376, "described": 58843, "employers": 3536},
+    "provider_reported_india_all_roles": {
+      "live": 66376,
+      "described": 58843,
+      "employers": 3536
+    },
     "published_free_allowance": "1000 returned records per month; rereads count; no card",
     "retention_display": "Terms permit stored analyses and product display with linked Data: Job Opportunities API credit, within account record limits and subject to takedowns",
     "implementation": "Budgeted connector, key configuration slot, backups, strict country/description provenance, cursor/recovery tests and attribution implemented",
-    "live_import_status": "awaiting user key and actual DE/ML pilot; no live listing rows fetched",
+    "live_import_status": "success; first bounded DE/ML pilot imported",
     "planned_initial_budget": 100,
-    "accuracy": null
+    "accuracy": null,
+    "run": {
+      "id": 5,
+      "started_at": "2026-10-20T08:54:24.381800+00:00",
+      "finished_at": "2026-10-20T08:54:39.413330+00:00",
+      "records_received": 44,
+      "observations_inserted": 44,
+      "coverage": {
+        "record_budget": 100,
+        "returned_records": 100,
+        "pages_read": 4,
+        "rejected": {
+          "outside_role_cohort": 20,
+          "country_not_explicit_india": 36
+        },
+        "bounded_sample": true,
+        "unique_eligible_records": 44,
+        "more_available": true
+      }
+    },
+    "free_plan_usage_checked": {
+      "plan": "explore",
+      "returned_records_used_month": 100,
+      "records_limit_month": 1000
+    },
+    "api_contract_correction": "Live API rejects require_fields=country. Request published description; require country=IN AND field_sources.country=published in local normalization. Initial 422 was not committed; corrected pilot succeeded."
   },
   "other_candidates": [
-    {"source": "LocoJobs", "docs": "https://locojob.com/developers", "decision": "Not retained: API says not to store results for long; agency-employer confidentiality and durable analysis fit need clarification"},
-    {"source": "Indian API", "docs": "https://indianapi.in/documentation/jobs-api", "decision": "No key or corpus; retained-use terms not established in this check"}
+    {
+      "source": "LocoJobs",
+      "docs": "https://locojob.com/developers",
+      "decision": "Not retained: API says not to store results for long; agency-employer confidentiality and durable analysis fit need clarification"
+    },
+    {
+      "source": "Indian API",
+      "docs": "https://indianapi.in/documentation/jobs-api",
+      "decision": "No key or corpus; retained-use terms not established in this check"
+    }
   ],
-  "limits": "Provider statistics are not imported rows, relevant-role counts, independent unique vacancies, human labels or prediction accuracy. No new paid subscription, schedule or model training."
+  "limits": "186 collected India source ads, exact-text groups only; not independent vacancies or a representative national sample. No human labels, predictive accuracy or general model training. 41 source expiry dates and 36 work modes remain unknown. Original employer-page completeness review pending.",
+  "checked_at": "2026-10-20T08:57:27.083436+00:00",
+  "before": {
+    "data_engineering": 74,
+    "ai_ml_engineering": 68,
+    "source": "himalayas"
+  },
+  "verification": {
+    "integrity": "ok",
+    "stored_source_ids": 186,
+    "http": {
+      "status": 200,
+      "market": "india",
+      "ads": 186,
+      "sources": {
+        "himalayas": 142,
+        "joa": 44
+      }
+    },
+    "quality": {
+      "market": "india",
+      "generated_at": "2026-10-20T08:57:40.341333+00:00",
+      "scope": "collected India source records; expiry is not verified hiring status",
+      "source_records": 186,
+      "not_known_expired_records": 186,
+      "expired_records_excluded": 0,
+      "exact_text_groups": 186,
+      "source_counts": {
+        "himalayas": 142,
+        "joa": 44
+      },
+      "records_with_expiry": 145,
+      "records_with_structured_country": 186,
+      "records_with_original_link": 186,
+      "stale_records": 0,
+      "employer_count": 134,
+      "unknown_employer_groups": 0,
+      "largest_employer_share": 0.0376,
+      "warnings": [
+        "some_source_expiry_dates_unknown"
+      ],
+      "ml_validation": "human_evaluation_pending",
+      "representativeness": "not_established"
+    },
+    "annotation_pilot": {
+      "dataset_sha256": "3968ae7624313ea00673c805bd63aba7441e640800d938922a30621f440e8531",
+      "records": 30,
+      "human_reviewed": 0,
+      "unreviewed": 30,
+      "accuracy": null
+    }
+  },
+  "after": {
+    "all": {
+      "coverage": {
+        "scope_note": "Explicit India postings; work arrangements vary or are unspecified.",
+        "work_mode_counts": {
+          "remote": 143,
+          "unknown": 36,
+          "hybrid": 4,
+          "onsite": 3
+        },
+        "posting_count": 186,
+        "source_record_count": 186,
+        "source_expiry_known": 145,
+        "source_expiry_unknown": 41,
+        "employer_count": 134,
+        "largest_employer_share": 0.0376,
+        "duplicates_consolidated": 0,
+        "deduplication": "exact normalized company/title/location/text",
+        "total_postings": 186,
+        "source_counts": {
+          "himalayas": 142,
+          "joa": 44
+        },
+        "observed_from": "2026-10-18T18:59:04.277015+00:00",
+        "observed_to": "2026-10-20T08:54:24.381800+00:00",
+        "unknown_locations": 0,
+        "observation_days": 2,
+        "trend_status": "Not enabled: comparable historical cohort coverage has not been established."
+      },
+      "entry_title_count": 2,
+      "all_explicit_india": true
+    },
+    "data": {
+      "coverage": {
+        "scope_note": "Explicit India postings; work arrangements vary or are unspecified.",
+        "work_mode_counts": {
+          "remote": 75,
+          "unknown": 24,
+          "hybrid": 2,
+          "onsite": 1
+        },
+        "posting_count": 102,
+        "source_record_count": 102,
+        "source_expiry_known": 75,
+        "source_expiry_unknown": 27,
+        "employer_count": 77,
+        "largest_employer_share": 0.0588,
+        "duplicates_consolidated": 0,
+        "deduplication": "exact normalized company/title/location/text",
+        "total_postings": 186,
+        "source_counts": {
+          "himalayas": 74,
+          "joa": 28
+        },
+        "observed_from": "2026-10-18T18:59:04.277015+00:00",
+        "observed_to": "2026-10-20T08:54:24.381800+00:00",
+        "unknown_locations": 0,
+        "observation_days": 2,
+        "trend_status": "Not enabled: comparable historical cohort coverage has not been established."
+      },
+      "entry_title_count": 1,
+      "all_explicit_india": true
+    },
+    "ml": {
+      "coverage": {
+        "scope_note": "Explicit India postings; work arrangements vary or are unspecified.",
+        "work_mode_counts": {
+          "remote": 68,
+          "unknown": 12,
+          "hybrid": 2,
+          "onsite": 2
+        },
+        "posting_count": 84,
+        "source_record_count": 84,
+        "source_expiry_known": 70,
+        "source_expiry_unknown": 14,
+        "employer_count": 68,
+        "largest_employer_share": 0.0595,
+        "duplicates_consolidated": 0,
+        "deduplication": "exact normalized company/title/location/text",
+        "total_postings": 186,
+        "source_counts": {
+          "himalayas": 68,
+          "joa": 16
+        },
+        "observed_from": "2026-10-18T18:59:04.277015+00:00",
+        "observed_to": "2026-10-20T08:54:24.381800+00:00",
+        "unknown_locations": 0,
+        "observation_days": 2,
+        "trend_status": "Not enabled: comparable historical cohort coverage has not been established."
+      },
+      "entry_title_count": 1,
+      "all_explicit_india": true
+    }
+  }
 }

@@ -15,11 +15,11 @@ Updated 20 October 2026. Working local India-first MVP; not a validated ML produ
 
 ## Data evidence
 
-The 20 October expansion serves 142 India ads: 74 DE and 68 ML/AI across 100 employers, remote-only from Himalayas. All have explicit India evidence, links and expiry metadata. Only one DE title and zero ML titles explicitly indicate junior/entry level; this is a sampling limitation, not a national hiring conclusion. The 30 DE development drafts remain unreviewed and extraction accuracy is unknown. The last backup/restore drill and warehouse export used the earlier 87-record snapshot, not all 142 current records.
+Before the second-source pilot, the 20 October expansion served 142 India ads: 74 DE and 68 ML/AI across 100 employers, remote-only from Himalayas. All have explicit India evidence, links and expiry metadata. Only one DE title and zero ML titles explicitly indicate junior/entry level; this is a sampling limitation, not a national hiring conclusion. The 30 DE development drafts remain unreviewed and extraction accuracy is unknown. The last backup/restore drill and warehouse export used the earlier 87-record snapshot, not all 142 current records.
 
 A further five-source documentation/metadata screen added no connector or job descriptions: rights/access or explicit India coverage were unresolved. See `audit/india-source-screen-2026-10-20.json`. Draft readiness validation found no current structural/leakage issues, but cannot establish human truth or independent sampling.
 
-The later Job Opportunities API screen established retained-use terms and a free-key path. A budgeted connector is now implemented and mock-tested, with backup and linked credit, but no live rows have been imported until the user configures a key and the initial DE/ML pilot passes. The source's all-role India statistics do not change the 142-ad local sample. See JOA_SETUP.md.
+The later Job Opportunities API screen established retained-use terms and a free-key path. The budgeted connector is implemented and tested with backup and linked credit. Its live 100-record pilot added 44 ads, taking the current sample to 186 (102 DE, 84 ML), across two sources and 134 employer names. Published work modes: 143 remote, 4 hybrid, 3 onsite; 36 unknown. Source expiry is unknown for 41 ads. Human labels and measured accuracy remain pending. See JOA_SETUP.md and audit/india-additional-data-2026-10-20.json; earlier counts above describe historical checkpoints.
 
 ## Still required
 

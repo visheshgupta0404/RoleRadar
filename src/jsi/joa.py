@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 import json
 import os
 import time
+from urllib.error import HTTPError
 from pathlib import Path
 from urllib.parse import urlencode
 
@@ -130,7 +131,8 @@ def collect_joa(
                 params = {
                     "q": QUERY,
                     "country": "IN",
-                    "require_fields": "country,description",
+                    "require_fields": "description",
+                    "country_confidence": "high",
                     "has_description": "true",
                     "include_description": "true",
                     "status": "live",
@@ -206,6 +208,8 @@ def collect_joa(
                 **result,
             }
         except Exception as exc:
+            if isinstance(exc, HTTPError):
+                metrics["http_status"] = exc.code
             with connect(database) as db, db:
                 db.execute(
                     "UPDATE fetch_runs SET finished_at=?,status='failed',error_type=?,metrics_json=? WHERE id=?",

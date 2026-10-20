@@ -110,7 +110,8 @@ class JoaTests(unittest.TestCase):
         result = self.collect(fetch, 2)
         self.assertEqual(calls[1][0]["cursor"], ["opaque+/="])
         self.assertEqual(calls[1][0]["limit"], ["1"])
-        self.assertEqual(calls[0][0]["require_fields"], ["country,description"])
+        self.assertEqual(calls[0][0]["require_fields"], ["description"])
+        self.assertEqual(calls[0][0]["country_confidence"], ["high"])
         self.assertEqual(result["coverage"]["returned_records"], 2)
         self.assertEqual(result["records_received"], 1)
         self.assertTrue(result["coverage"]["more_available"])
@@ -202,7 +203,8 @@ class JoaTests(unittest.TestCase):
             "https://api.jobopportunitiesapi.org/v1/jobs",
             headers={"Authorization": "Bearer fixture"},
         )
-        with self.assertRaises(HTTPError):
+        with self.assertRaises(HTTPError) as rejected:
             _NoCredentialRedirect().redirect_request(
                 request, None, 302, "redirect", {}, "https://example.com/steal"
             )
+        rejected.exception.close()

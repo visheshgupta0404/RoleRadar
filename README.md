@@ -56,7 +56,7 @@ This opens the existing local data, not a fresh fetch. The review workspace is h
 
 ## Refresh data deliberately
 
-**Additional source prepared:** [Job Opportunities API setup](docs/JOA_SETUP.md). Its free key permits a budgeted India pilot; configure `JOA_API_KEY` in the local ignored `.env`, then run `scripts/collect-joa.ps1 -Records 100`. The connector is tested with synthetic source responses; no JOA records have been imported until the real key and pilot succeed. Provider-wide India totals are not this project's data. More records do not establish ML accuracy.
+**Second source connected:** [Job Opportunities API setup](docs/JOA_SETUP.md). The first 100-record live pilot retained 44 India DE/ML ads after excluding 20 outside-role and 36 without published India evidence. Current total: **186 served ads — 102 DE and 84 AI/ML — across two sources and 134 employer names**. Work modes: 143 remote, 4 hybrid, 3 onsite, 36 unknown. Free Explore usage checked: 100 of 1,000 returned records/month. The local `.env` key and all job data stay ignored. More records do not establish ML accuracy; no human labels have been completed.
 
 ```powershell
 .\scripts\refresh.ps1
@@ -66,7 +66,7 @@ The India database is `data/roleradar-india.sqlite`. Default collection uses Him
 
 India collection on 18 October 2026: 87 relevant Himalayas records/groups: 31 DE and 56 AI/ML. All explicitly list India in source country restrictions; worldwide-only/unknown locations are excluded. This is remote-role coverage from one source, not a representative estimate of Indian hiring or fresher demand. The earlier 49-record overseas database is preserved separately and no longer served. English-likely is a heuristic, not a verified label. Counts change with filters and later collection.
 
-Latest expansion on 20 October 2026: 142 served India records/groups, comprising 74 DE and 68 AI/ML, across 100 employers. The five-page refresh added 55 previously unseen source IDs and updated observations; served counts rose from 84 to 142 after source expiry updates. All 142 have explicit India evidence, source links and expiry dates. Only one DE title and zero AI/ML titles are explicitly junior/entry level; unspecified titles are not classified as junior. [Aggregate collection and verification evidence](audit/india-coverage-expansion-2026-10-20.json) contains no job-description corpus.
+Earlier single-source expansion on 20 October 2026: 142 served India records/groups, comprising 74 DE and 68 AI/ML, across 100 employers. The five-page refresh added 55 previously unseen source IDs and updated observations; served counts rose from 84 to 142 after source expiry updates. All 142 have explicit India evidence, source links and expiry dates. Only one DE title and zero AI/ML titles are explicitly junior/entry level; unspecified titles are not classified as junior. [Aggregate collection and verification evidence](audit/india-coverage-expansion-2026-10-20.json) contains no job-description corpus.
 
 ## Current next milestone: human evaluation
 

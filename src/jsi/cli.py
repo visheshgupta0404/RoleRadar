@@ -5,6 +5,7 @@ import json
 import logging
 from pathlib import Path
 import sqlite3
+from urllib.error import HTTPError
 
 from .pipeline import ingest, report
 from .evaluation import evaluate, prepare, read_dataset, write_draft
@@ -187,6 +188,7 @@ def main() -> int:
                     "event": "command_failed",
                     "command": args.command,
                     "error_type": type(exc).__name__,
+                    **({"http_status": exc.code} if isinstance(exc, HTTPError) else {}),
                 }
             )
         )
