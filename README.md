@@ -8,7 +8,7 @@
 - Validated canonical records, atomic SQLite migrations, version history, structured country/work-mode/expiry metadata, late-arrival handling and repeat-import safety.
 - Separate DE and AI/ML title cohorts, source/location/seniority/language filters and exact-text consolidation.
 - Original eight-skill baseline plus an expanded dictionary with conservative English requirement/negation rules.
-- Skill frequencies, co-occurrence, source evidence, self-reported profile comparison and JSON downloads.
+- Skill frequencies, co-occurrence, source evidence, self-reported profile comparison, readable reports and spreadsheet downloads.
 - Categorized skill selection (languages, SQL, libraries, data tools, databases, cloud and analytics), global search and removable selection chips. Job evidence uses short previews and expandable paragraphs, source headings and explicit bullet lists.
 - A browser-based annotation workspace with exact spans, draft/history saving and concurrent-edit protection.
 - Extraction and duplicate-pair evaluation; a trainable JSON-based context classifier with training/holdout checks.
@@ -70,9 +70,18 @@ Latest expansion on 20 October 2026: 142 served India records/groups, comprising
 
 1. Choose data engineering or AI/ML, then choose which experience-level titles to include.
 2. Select the skills you already know, or leave them empty to see a starting point.
-3. Select **Build my report**. Open **Why this skill?** on a suggestion, inspect the job evidence, and save the readable report if useful.
+3. Select **Build my report**. Open **See job evidence** on a suggestion, inspect the source descriptions, and download a readable report if useful.
 
-Suggestions put Python/SQL foundations first when present, then sort remaining skills by non-negated posting mentions. This is a transparent exploration rule, not a trained recommendation model. Profile selections stay in memory and update the report immediately; changing the target hides old results until rebuilt. Empty cohorts stay empty until the user explicitly broadens experience levels. The research annotation workspace is separate from the job-seeker flow.
+Suggestions put Python/SQL foundations first when present, then sort remaining skills by non-negated posting mentions. This is a transparent exploration rule, not a trained recommendation model. Profile selections stay in the browser tab's session storage and carry between pages and refreshes; edit the target in My skills to rebuild. Empty cohorts stay empty until the user explicitly broadens experience levels. The research annotation workspace is separate from the job-seeker flow.
+
+### Downloads for everyday use
+
+- **My report → Download readable report:** a self-contained, formatted HTML document with the selected profile, three learning leads, example job links, dates and limitations. Open it in a browser to read or print; choose Save as PDF in that browser's print dialog for a PDF copy. This is not a directly generated PDF file. A plain-text summary remains available.
+- **Skill demand → Download skill spreadsheet:** CSV for Excel/Google Sheets, with categories, mention counts, denominator, sample share and self-reported selections.
+- **Job evidence → Download job list:** CSV containing all matching ads, including an active evidence-skill filter, rather than just the visible page. Includes short description previews, source links and dates.
+- **About the data → Advanced:** JSON remains available for developers and integrations, behind a collapsed technical option.
+
+CSV files include UTF-8 encoding markers, quoted cells, readable filter names, source/coverage context and synthetic-data labeling when applicable. Source strings that could be interpreted as spreadsheet formulas are escaped. These exports do not certify job requirements, eligibility or proficiency.
 
 Requirement labels show rule estimates; they do not certify that a skill is essential. Exact text groups estimate duplicates, not the number of open vacancies. Unspecified seniority is not entry level, and remote does not imply worldwide eligibility. India launch scope is geographic availability, not nationality: listings must explicitly include India; every candidate must still verify their own eligibility.
 

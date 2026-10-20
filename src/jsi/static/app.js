@@ -107,7 +107,7 @@ function setBusy(value){
   el('refresh').textContent=value?'Loading…':'Build my report →';
   el('route-loading').hidden=!value;
   el('export').disabled=value||!state;
-  el('export-json').disabled=value||!state;
+  for(const id of ['export-json','export-skills','export-jobs','export-report'])el(id).disabled=value||!state;
   document.querySelector('main').setAttribute('aria-busy',String(value));
 }
 function showError(){
@@ -229,6 +229,21 @@ el('broaden').addEventListener('click',()=>{el('level').value='all';build();});
 el('clear-evidence').addEventListener('click',()=>navigate(RoleRadarNavigation.url('/jobs',el('role').value,el('level').value)));
 el('more').addEventListener('click',()=>{pageSize+=3;evidence();});
 el('export').addEventListener('click',saveReport);
+el('export-skills').addEventListener('click',()=>{
+  if(!state)return;
+  const rows=RoleRadarExports.skillRows(state,RoleRadarInsights.countSkills(state.postings),catalog,known);
+  download('RoleRadar-India-skills.csv',RoleRadarExports.csv(rows),'text/csv;charset=utf-8');
+});
+el('export-jobs').addEventListener('click',()=>{
+  if(!state)return;
+  const postings=state.postings.filter(p=>!selected||p.visible_mentions.some(m=>m.skill===selected&&!m.negated));
+  download('RoleRadar-India-jobs.csv',RoleRadarExports.csv(RoleRadarExports.jobRows(state,postings,catalog,selected)),'text/csv;charset=utf-8');
+});
+el('export-report').addEventListener('click',()=>{
+  if(!state)return;
+  const priorities=RoleRadarInsights.nextSkills(RoleRadarInsights.countSkills(state.postings),known);
+  download('RoleRadar-India-report.html',RoleRadarExports.htmlReport(state,catalog,known,priorities),'text/html;charset=utf-8');
+});
 el('export-json').addEventListener('click',()=>{if(state)download('roleradar-report.json',JSON.stringify({...state,selected_profile:[...known],profile_type:'self_reported'},null,2),'application/json');});
 el('retry').addEventListener('click',()=>navigate(location.href,{push:false}));
 document.addEventListener('click',event=>{

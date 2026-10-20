@@ -92,6 +92,7 @@ class ProductTests(unittest.TestCase):
                 "/about",
                 "/app.js",
                 "/navigation.js",
+                "/exports.js",
                 "/insights.js",
                 "/style.css",
                 "/roleradar-logo.svg",

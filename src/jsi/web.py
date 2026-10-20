@@ -33,6 +33,7 @@ FILES = {
     "/about": ("index.html", "text/html"),
     "/app.js": ("app.js", "text/javascript"),
     "/navigation.js": ("navigation.js", "text/javascript"),
+    "/exports.js": ("exports.js", "text/javascript"),
     "/insights.js": ("insights.js", "text/javascript"),
     "/style.css": ("style.css", "text/css"),
     "/roleradar-logo.svg": ("roleradar-logo.svg", "image/svg+xml"),

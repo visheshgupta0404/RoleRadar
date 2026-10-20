@@ -52,3 +52,11 @@ The server explicitly allows these product paths, supporting direct navigation a
 ## Measured data expansion — 20 October 2026
 
 Expanded the existing permitted India collector from two to five pages per query after the daily refresh window elapsed. The backed-up store gained 55 new source IDs; the served sample increased from 84 to 142 ads after refreshed expiry metadata (74 DE, 68 AI/ML). Counts refer to exact-text groups, not independently verified unique vacancies. Aggregate evidence, integrity/India-scope checks and unchanged local-data exclusions are recorded in `audit/india-coverage-expansion-2026-10-20.json`. Five pages is the reproducible refresh-script default, still bounded and daily-cache guarded. Broader source coverage, onsite/hybrid and genuinely useful junior cohorts remain acquisition work; adding records has not established ML accuracy.
+
+## User-facing exports — 20 October 2026
+
+The default report download is now a formatted, self-contained HTML document, with a separate plain-text summary. A browser can print the document or save it as PDF; no direct PDF generator is claimed. The embedded browser's native print action did not provide a reliable testable flow, so the app downloads the readable document without invoking a print dialog.
+
+Skill counts and matching job evidence have dedicated CSV exports. Job downloads respect the current role, experience and evidence-skill filters and include all matching rows, not the three-card display limit. CSV cells are quoted, use UTF-8 BOM for spreadsheet compatibility and neutralize formula-like source strings. Reports retain denominators, source links, collection dates, self-report limitations and demo labeling. Source HTML is escaped, and report links allow HTTP(S) only. JSON is retained in a collapsed advanced section.
+
+Verification includes actual browser downloads parsed with Python's standard CSV reader: 43 skill rows and 61 SQL-filtered job rows in the current DE cohort, with the denominator 74 and original links preserved. The downloaded HTML report was visually reviewed. Unit regressions cover quoting, multiline cells, formula strings, negation, empty samples, demo labeling and HTML/link safety.
