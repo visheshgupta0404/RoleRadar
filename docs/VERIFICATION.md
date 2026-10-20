@@ -1,5 +1,11 @@
 # Verification — 18 October 2026
 
+## Concise job highlights checkpoint — 20 October 2026
+
+- 75 Python tests, frontend regression checks, lint/format, JavaScript syntax and synthetic benchmark pass. New summary cases cover five-point/180-code-point limits, flattened source headings, preferred context, retained negation, empty input and Unicode clipping. No summary completeness or accuracy metric is claimed.
+- Browser: public job cards show short source highlights plus bounded skill chips; original descriptions default to collapsed. Annotation highlights display before the original-text toggle; opening the original enables the review confirmation without marking it reviewed. No annotation was saved. Full text and source links remain available.
+- Desktop preview at 1365px and mobile at 390px inspected; mobile content width 375px, no horizontal overflow. Temporary viewport override reset. Local screenshot: `work/job-highlights/job-at-a-glance.jpg` (ignored).
+
 ## Review workspace usability checkpoint — 20 October 2026
 
 - 75 Python checks, frontend regressions, lint/format, all JavaScript syntax checks and synthetic benchmark pass. New frontend cases cover lossless Markdown/paragraph/bullet segmentation, Unicode evidence offsets, whitespace trimming, C++/C# and partial-word/surrogate rejection.

@@ -1233,3 +1233,22 @@ footer {
 .review-reader .source-bullet {position:relative;padding-left:18px;margin:10px 0;}
 .review-reader .source-bullet::before {content:'•';position:absolute;left:0;color:var(--green);}
 .review-app input:not([type=checkbox]) {min-height:44px;}
+
+/* Quick reading aid: concise source excerpts before the complete description. */
+.job-glance {margin:18px 0;padding:20px;background:#f5f8f3;border:1px solid var(--line);border-radius:10px;}
+.job-glance h4 {font-size:16px;margin:0 0 14px;color:var(--ink);}
+.job-glance ul {margin:0;padding-left:18px;display:grid;gap:12px;}
+.job-glance li::marker {color:var(--green);}
+.job-glance li>span {font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);}
+.job-glance li>p {margin:3px 0 0;font-size:14px;line-height:1.65;overflow-wrap:anywhere;}
+.job-glance .glance-note {font-size:11px;color:var(--muted);margin:16px 0 0;}
+.glance-skills {display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:12px 0 18px;}
+.glance-skill-caption {font-size:12px;font-weight:650;margin-right:4px;}
+.glance-skill {font-size:11px;padding:4px 9px;border-radius:16px;border:1px solid #d4e4d9;color:var(--green);background:#f1f7f2;}
+.glance-skills>.muted {font-size:11px;}
+.skill-context {margin:14px 0;font-size:13px;}
+.review-document #review-glance {padding:0 26px;}
+.review-original>summary {padding:18px 30px;border-top:1px solid var(--line);}
+.review-original {border-top:0;}
+.review-app .job-glance {padding:20px;margin:22px 0;}
+@media(max-width:780px){.review-document #review-glance{padding:0 18px;}.review-original>summary{padding:18px;}.job-glance{padding:16px;}}

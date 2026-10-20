@@ -41,10 +41,11 @@ function show(){
   el('record-meta').textContent=[current.company,current.source?`Source: ${current.source}`:''].filter(Boolean).join(' · ');
   el('record-provenance').textContent=`Source: ${current.source||'Not supplied'} · Posting ID: ${current.source_id||'Not supplied'} · Text SHA-256: ${current.text_sha256}`;
   renderText();el('split').value=current.split;
+  el('review-glance').replaceChildren(RoleRadarJobSummary.render(current.text));el('original-description').open=false;
   el('annotator').value=current.annotator||el('annotator').value;
   el('cluster-id').value=current.cluster_id||current.suggested_cluster_id||current.id;
   el('annotation-notes').value=current.notes||'';el('minutes').value=current.minutes_spent??'';
-  el('reviewed').checked=current.reviewed;el('skill-id').value='';el('mention-text').value='';el('label-class').value='unclear';el('negated').checked=false;selectedSpan(null);renderLabels();
+  el('reviewed').checked=current.reviewed;el('reviewed').disabled=!current.reviewed;el('skill-id').value='';el('mention-text').value='';el('label-class').value='unclear';el('negated').checked=false;selectedSpan(null);renderLabels();
 }
 async function load(){
   try{const response=await fetch('/api/annotations');if(!response.ok)throw new Error();state=await response.json();token=state.csrf_token;
@@ -62,6 +63,7 @@ function selection(){
   selectedSpan(RoleRadarAnnotationText.span(current.text,start,end),true);
 }
 document.addEventListener('selectionchange',selection);
+el('original-description').addEventListener('toggle',()=>{if(el('original-description').open)el('reviewed').disabled=false;});
 el('skill-id').addEventListener('input',()=>{el('add-label').disabled=!span||!el('skill-id').value.trim();});
 el('add-label').addEventListener('click',()=>{
   const skill=el('skill-id').value.trim(),category=el('label-class').value,negated=el('negated').checked;
@@ -92,6 +94,7 @@ el('find-mention').addEventListener('click',()=>{
   if(start<0){status('That exact text was not found. Check capitalization and spacing.',true);return;}
   selectedSpan(RoleRadarAnnotationText.span(current.text,start,start+needle.length),true);
   if(span){
+    el('original-description').open=true;
     const reader=el('annotation-text'),walker=document.createTreeWalker(reader,NodeFilter.SHOW_TEXT);let offset=0,first=null,last=null,item;
     while((item=walker.nextNode())){const next=offset+item.textContent.length;if(!first&&start<next)first={item,offset:start-offset};if(start+needle.length<=next){last={item,offset:start+needle.length-offset};break;}offset=next;}
     if(first&&last){const range=document.createRange();range.setStart(first.item,first.offset);range.setEnd(last.item,last.offset);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);first.item.parentElement.scrollIntoView({block:'nearest'});}

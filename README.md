@@ -9,7 +9,7 @@
 - Separate DE and AI/ML title cohorts, source/location/seniority/language filters and exact-text consolidation.
 - Original eight-skill baseline plus an expanded dictionary with conservative English requirement/negation rules.
 - Skill frequencies, co-occurrence, source evidence, self-reported profile comparison, readable reports and spreadsheet downloads.
-- Categorized skill selection (languages, SQL, libraries, data tools, databases, cloud and analytics), global search and removable selection chips. Job evidence uses short previews and expandable paragraphs, source headings and explicit bullet lists.
+- Categorized skill selection (languages, SQL, libraries, data tools, databases, cloud and analytics), global search and removable selection chips. Job descriptions lead with up to five short source highlights and skill chips; the original text stays collapsed for deeper checks.
 - A browser-based annotation workspace with exact spans, draft/history saving and concurrent-edit protection.
 - Extraction and duplicate-pair evaluation; a trainable JSON-based context classifier with training/holdout checks.
 - Typed DuckDB/Parquet export, coverage/quality/readiness checks, verified backup/restore and optional Waitress serving.

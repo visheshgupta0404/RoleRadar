@@ -75,11 +75,15 @@ function evidence(){
     const {start:lo,end:hi}=RoleRadarInsights.excerptBounds(chars,first);
     const quote=make('blockquote');let cursor=lo;if(lo)quote.append(document.createTextNode('… '));
     mentions.filter(m=>m.start>=lo&&m.end<=hi).sort((a,b)=>a.start-b.start).forEach(m=>{if(m.start<cursor)return;quote.append(document.createTextNode(chars.slice(cursor,m.start).join('')),make('mark',chars.slice(m.start,m.end).join('')));cursor=m.end;});
-    quote.append(document.createTextNode(chars.slice(cursor,hi).join('')+(hi<chars.length?' …':'')));card.append(quote);
+    quote.append(document.createTextNode(chars.slice(cursor,hi).join('')+(hi<chars.length?' …':'')));
+    card.append(RoleRadarJobSummary.render(p.clean_text));
+    const skillIds=[...new Set(p.visible_mentions.filter(m=>!m.negated).map(m=>m.skill))];
+    if(skillIds.length){const stack=make('div',undefined,'glance-skills');stack.append(make('span','Skills mentioned','glance-skill-caption'));skillIds.slice(0,8).forEach(id=>stack.append(make('span',skillName(id),'glance-skill')));if(skillIds.length>8)stack.append(make('span',`+${skillIds.length-8} more in full text`,'muted'));card.append(stack);}
+    if(selected){const match=make('details',undefined,'skill-context');match.append(make('summary',`${skillName(selected)} · see matching context`),quote);card.append(match);}
     const categories=[...new Set(mentions.map(m=>m.negated?'explicitly negated':({required:'looks required',preferred:'looks preferred',mentioned:'mentioned in context',unclear:'requirement unclear'})[m.requirement_class]))];
 
     const full=make('details',undefined,'job-details');
-    full.append(make('summary','Read full description'));
+    full.append(make('summary','Original description & all details'));
     const body=make('div',undefined,'description-body');
     body.append(make('p',`Automatic labels: ${categories.join(' · ')||'no matching skills'}. Verify against the source.`,'meta'));
     let list=null;

@@ -56,6 +56,7 @@ def main():
         ),
         ("frontend_calculations", [node, "tests/frontend-insights.cjs"]),
         ("product_js_syntax", [node, "--check", "src/jsi/static/app.js"]),
+        ("job_summary_js_syntax", [node, "--check", "src/jsi/static/job-summary.js"]),
         ("navigation_js_syntax", [node, "--check", "src/jsi/static/navigation.js"]),
         ("exports_js_syntax", [node, "--check", "src/jsi/static/exports.js"]),
         ("flow_js_syntax", [node, "--check", "src/jsi/static/flow.js"]),
