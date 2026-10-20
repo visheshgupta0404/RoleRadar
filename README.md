@@ -76,7 +76,7 @@ Suggestions put Python/SQL foundations first when present, then sort remaining s
 
 ### Downloads for everyday use
 
-- **My report → Download readable report:** a self-contained, formatted HTML document with the selected profile, three learning leads, example job links, dates and limitations. Open it in a browser to read or print; choose Save as PDF in that browser's print dialog for a PDF copy. This is not a directly generated PDF file. A plain-text summary remains available.
+- **My report → Download readable report:** a self-contained HTML document led by a personal flowchart: selected skills → target role → up to three alternative next skills → practice and evidence review. Already selected skills are excluded from the options. Includes example job links, dates and limitations. Open it in a browser to read or print; choose Save as PDF in that browser's print dialog for a PDF copy. This is not a directly generated PDF file. A plain-text summary remains available.
 - **Skill demand → Download skill spreadsheet:** CSV for Excel/Google Sheets, with categories, mention counts, denominator, sample share and self-reported selections.
 - **Job evidence → Download job list:** CSV containing all matching ads, including an active evidence-skill filter, rather than just the visible page. Includes short description previews, source links and dates.
 - **About the data → Advanced:** JSON remains available for developers and integrations, behind a collapsed technical option.

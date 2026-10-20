@@ -34,6 +34,8 @@ FILES = {
     "/app.js": ("app.js", "text/javascript"),
     "/navigation.js": ("navigation.js", "text/javascript"),
     "/exports.js": ("exports.js", "text/javascript"),
+    "/flow.js": ("flow.js", "text/javascript"),
+    "/flow.css": ("flow.css", "text/css"),
     "/insights.js": ("insights.js", "text/javascript"),
     "/style.css": ("style.css", "text/css"),
     "/roleradar-logo.svg": ("roleradar-logo.svg", "image/svg+xml"),

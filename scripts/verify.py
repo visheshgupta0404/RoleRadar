@@ -58,6 +58,7 @@ def main():
         ("product_js_syntax", [node, "--check", "src/jsi/static/app.js"]),
         ("navigation_js_syntax", [node, "--check", "src/jsi/static/navigation.js"]),
         ("exports_js_syntax", [node, "--check", "src/jsi/static/exports.js"]),
+        ("flow_js_syntax", [node, "--check", "src/jsi/static/flow.js"]),
         ("annotation_js_syntax", [node, "--check", "src/jsi/static/annotation.js"]),
         (
             "synthetic_benchmark",

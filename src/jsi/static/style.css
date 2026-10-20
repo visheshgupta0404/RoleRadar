@@ -1165,3 +1165,7 @@ footer {
   .guided #builder .section-top {align-items: flex-start;}
   .guided #builder .section-top .pill {display: none;}
 }
+
+.report-totals {margin: 18px 0 22px;}
+.report-totals .metrics {margin-top: 18px;}
+.practice-options {margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--line);}

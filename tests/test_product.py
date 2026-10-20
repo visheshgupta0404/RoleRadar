@@ -93,6 +93,8 @@ class ProductTests(unittest.TestCase):
                 "/app.js",
                 "/navigation.js",
                 "/exports.js",
+                "/flow.js",
+                "/flow.css",
                 "/insights.js",
                 "/style.css",
                 "/roleradar-logo.svg",

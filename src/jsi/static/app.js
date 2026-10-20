@@ -50,7 +50,8 @@ function selectEvidence(skill){
 function renderRecommendations(){
   const skills=RoleRadarInsights.countSkills(state.postings),remaining=RoleRadarInsights.nextSkills(skills,known);
   el('known-count').textContent=known.size;el('skill-count').textContent=remaining.length;
-  el('gaps').replaceChildren();el('next-title').textContent=known.size?'Your next three skills':'Start with these skills';
+  el('gaps').replaceChildren();el('next-title').textContent='Your skill learning map';
+  el('learning-flow').innerHTML=RoleRadarFlow.html(RoleRadarFlow.model(state,catalog,known,remaining),true);
   if(!state.postings.length){el('next-title').textContent='We need more evidence for this target';el('gaps').append(make('p','No skill priorities can be suggested from an empty sample.','muted'));return;}
   if(!remaining.length){el('gaps').append(make('p',"You've selected every skill found in this sample. That doesn't prove job readiness. Read the descriptions to check depth and experience.",'muted'));return;}
   remaining.slice(0,3).forEach((s,i)=>{
@@ -221,6 +222,7 @@ async function navigate(destination,{push=true,focus=true}={}){
     if(revision===routeRevision){setBusy(false);profile();updateProfile();}
   }
 }
+el('learning-flow').addEventListener('click',event=>{const button=event.target.closest('[data-flow-skill]');if(button&&button.dataset.flowSkill)selectEvidence(button.dataset.flowSkill);});
 el('refresh').addEventListener('click',build);
 el('profile-search').addEventListener('input',profile);
 el('clear-skills').addEventListener('click',()=>{known.clear();profile();updateProfile();});
@@ -239,10 +241,18 @@ el('export-jobs').addEventListener('click',()=>{
   const postings=state.postings.filter(p=>!selected||p.visible_mentions.some(m=>m.skill===selected&&!m.negated));
   download('RoleRadar-India-jobs.csv',RoleRadarExports.csv(RoleRadarExports.jobRows(state,postings,catalog,selected)),'text/csv;charset=utf-8');
 });
-el('export-report').addEventListener('click',()=>{
+el('export-report').addEventListener('click',async()=>{
   if(!state)return;
   const priorities=RoleRadarInsights.nextSkills(RoleRadarInsights.countSkills(state.postings),known);
-  download('RoleRadar-India-report.html',RoleRadarExports.htmlReport(state,catalog,known,priorities),'text/html;charset=utf-8');
+  const report=state,profileSkills=new Set(known),reportCatalog=catalog;
+  try{
+    el('export-report').disabled=true;
+    const response=await fetch('/flow.css');
+    if(!response.ok)throw new Error('Report style unavailable');
+    const flowStyles=await response.text();
+    download('RoleRadar-India-report.html',RoleRadarExports.htmlReport(report,reportCatalog,profileSkills,priorities,flowStyles),'text/html;charset=utf-8');
+  }catch{el('error').hidden=false;el('error-message').textContent='The visual report could not download. Try again, or download the text summary.';}
+  finally{el('export-report').disabled=busy||!state;}
 });
 el('export-json').addEventListener('click',()=>{if(state)download('roleradar-report.json',JSON.stringify({...state,selected_profile:[...known],profile_type:'self_reported'},null,2),'application/json');});
 el('retry').addEventListener('click',()=>navigate(location.href,{push:false}));
