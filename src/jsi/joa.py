@@ -1,6 +1,7 @@
 """Budgeted, explicitly India-scoped collection from Job Opportunities API."""
 
 from datetime import datetime, timezone
+import hashlib
 import json
 import os
 import time
@@ -15,6 +16,9 @@ from .pipeline import ingest_rows
 from .storage import connect
 
 QUERY = '"data engineer" OR "data engineering" OR "machine learning engineer" OR "ML engineer" OR "AI engineer"'
+POLICY_HASH = hashlib.sha256(
+    (QUERY + "|IN|description|high|published-country-description|v1").encode()
+).hexdigest()
 
 
 def normalize(row: dict, observed_at: str) -> tuple[dict | None, str]:
@@ -83,9 +87,12 @@ def collect_joa(
     key: str | None = None,
     fetcher=fetch_json,
     pause=time.sleep,
+    resume: bool = False,
 ) -> dict:
     if type(max_records) is not int or not 1 <= max_records <= 500:
         raise ValueError("JOA record budget must be 1–500")
+    if type(resume) is not bool:
+        raise ValueError("resume must be a boolean")
     token = key if key is not None else os.environ.get("JOA_API_KEY", "")
     if (
         not isinstance(token, str)
@@ -109,18 +116,41 @@ def collect_joa(
             if database.is_file()
             else None
         )
+        if resume and not database.is_file():
+            raise ValueError("no database checkpoint to resume")
+        cursor = None
+        if resume:
+            with connect(database) as db:
+                checkpoint = db.execute(
+                    "SELECT * FROM collection_checkpoints WHERE source='joa'"
+                ).fetchone()
+            if not checkpoint or checkpoint["policy_hash"] != POLICY_HASH:
+                raise ValueError(
+                    "no matching checkpoint; start a new bounded collection"
+                )
+            if checkpoint["exhausted"]:
+                return {
+                    "source": "joa",
+                    "status": "complete",
+                    "fetched": False,
+                    "reason": "checkpoint_exhausted",
+                }
+            cursor = checkpoint["cursor"]
+            if not isinstance(cursor, str) or not cursor or len(cursor) > 8192:
+                raise ValueError("invalid saved checkpoint")
         with connect(database) as db, db:
             run_id = db.execute(
                 "INSERT INTO fetch_runs(source,started_at,status,query) VALUES('joa',?,'running',?)",
                 (started, QUERY),
             ).lastrowid
-        rows, seen, cursors, cursor = {}, set(), set(), None
+        rows, seen, cursors = {}, set(), {cursor} if cursor else set()
         metrics = {
             "record_budget": max_records,
             "returned_records": 0,
             "pages_read": 0,
             "rejected": {},
             "bounded_sample": True,
+            "resumed": resume,
         }
         try:
             while (
@@ -181,14 +211,28 @@ def collect_joa(
                 ):
                     raise ValueError("invalid or repeated JOA pagination cursor")
                 cursors.add(cursor)
-            result = (
-                ingest_rows(list(rows.values()), database)
-                if rows
-                else {"records_received": 0, "observations_inserted": 0}
-            )
             metrics["unique_eligible_records"] = len(rows)
             metrics["more_available"] = payload["has_more"]
             with connect(database) as db, db:
+                db.execute("BEGIN IMMEDIATE")
+                result = (
+                    ingest_rows(list(rows.values()), database, connection=db)
+                    if rows
+                    else {"records_received": 0, "observations_inserted": 0}
+                )
+                db.execute(
+                    """INSERT INTO collection_checkpoints VALUES ('joa',?,?,?,?,?)
+                    ON CONFLICT(source) DO UPDATE SET policy_hash=excluded.policy_hash,
+                    cursor=excluded.cursor,exhausted=excluded.exhausted,
+                    updated_at=excluded.updated_at,run_id=excluded.run_id""",
+                    (
+                        POLICY_HASH,
+                        cursor if payload["has_more"] else None,
+                        int(not payload["has_more"]),
+                        started,
+                        run_id,
+                    ),
+                )
                 db.execute(
                     "UPDATE fetch_runs SET finished_at=?,status='success',records_received=?,observations_inserted=?,metrics_json=? WHERE id=?",
                     (

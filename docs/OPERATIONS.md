@@ -4,7 +4,7 @@
 
 Run commands from the project root. Install `.[serve,analytics,dev]` in `.venv`. Run `scripts/start.ps1` for the collected data with local annotations, or `scripts/start.ps1 -Demo` for fictional examples. Both use Waitress. Core CLI commands still work without optional extras; warehouse export requires DuckDB. Full release checks also need Node.js.
 
-The default bind is loopback. The app has no accounts or authentication. The annotation workspace is a local research tool with a per-process request token, same-origin checks, immutable text and optimistic revision checks. **Do not expose the annotation API to the internet.** Profiles are not saved. Public hosting needs TLS, explicit allowed hosts, access design and a reviewed data-publication policy; a WSGI server alone does not establish production readiness.
+The default bind is loopback. The app has no accounts or authentication. The annotation workspace is a local research tool with a per-process request token, same-origin checks, immutable text and optimistic revision checks. **Do not expose the annotation API to the internet.** Profiles stay in the current browser tab's session storage, not on the server. Public hosting needs TLS, explicit allowed hosts, access design and a reviewed data-publication policy; a WSGI server alone does not establish production readiness.
 
 ## Data refresh and failure recovery
 
@@ -23,6 +23,14 @@ Failed pagination does not commit its batch. Earlier successful source runs rema
 Backup uses SQLite's online backup API, closes connections and verifies integrity. It refuses existing destinations. To restore, stop the app and collector, preserve the current database under a new name, then copy the chosen backup to a new database path. Launch against that path and verify health/counts before replacing anything. Annotation file revisions live beside the file in `.annotation-history`; restore a revision to a new filename and verify before use. No automatic purge is configured.
 
 ## Analytical export
+
+For a repeatable local migration/restore/export drill, stop collectors and run against a new ignored output directory:
+
+```powershell
+.venv\Scripts\python scripts/verify_snapshot.py --database data/roleradar-india.sqlite --output work/restore-drill-001
+```
+
+This preserves a pre-migration backup, checks posting/version/fetch history, creates and restores an online backup to a separate path, compares reports, and verifies both Parquet counts and all exported mention spans. It never replaces the canonical database, fetches jobs or creates labels. It may migrate the canonical schema after preserving its backup. A failed/incomplete output is not a successful drill; inspect errors and retry with a new output directory. The 20 October drill verified all 186 source records and 2,452 rule mentions, with schema v4 and unchanged history. This is local recovery evidence, not a drill on a future hosting platform.
 
 ```powershell
 .venv\Scripts\jsi --database data/roleradar-india.sqlite warehouse data/warehouse/manual-001
@@ -59,7 +67,7 @@ The image runs as a non-root user with a health check. Data must already exist i
 
 ## Observability and privacy
 
-No credentials are needed for the enabled public feeds. Errors are logged as event/error types without source payloads. Health exposes counts and freshness, not filesystem paths or secrets. Raw data, annotation history and models are excluded from Git/Docker context. Exported reports can contain full source descriptions; respect source terms before distributing them. Keep backups local unless a destination is explicitly authorized.
+Himalayas needs no key; optional JOA collection needs the user's `JOA_API_KEY`. Keep it only in the environment or ignored local `.env`; serving reports needs no source key. Errors are logged as event/error types without source payloads. Health exposes counts and freshness, not filesystem paths or secrets. Raw data, annotation history, models and `.env` files are excluded from Git/Docker context. Exported reports can contain full source descriptions; respect source terms before distributing them. Keep backups local unless a destination is explicitly authorized.
 
 ## No-terminal local launch
 
@@ -73,4 +81,5 @@ Double-click `Open RoleRadar.cmd` at the project root. It uses the installed vir
 - `jsi collect` honors the provider daily cache. `--force-refresh` exists for an explicitly permitted exception, not routine polling.
 - Collection locks are keyed to the database; annotation locks are keyed to the annotation file. OS ownership is released after a crash. The lock file intentionally remains; do not delete it while a writer runs.
 - WSGI logs correlate `X-Request-ID`, method, status, duration and byte count without document text or profile values. Review logs and fetch-run error types when an operation fails.
+- Report rule evidence uses a process-local 256-entry immutable cache keyed by cleaned text, language hint and extractor/taxonomy version. Changing content/version invalidates reuse; restarting clears it. Only selected cohorts are extracted. Source rows, filters, counts and expiry decisions are recomputed per request. ML evaluation does not use this serving cache. This improves repeated local navigation, not proof of concurrent-user capacity or an SLA.
 - `python scripts/verify.py` produces reproducible software evidence. Human labels, source permissions and real user decisions remain separate release gates.

@@ -29,7 +29,7 @@ def connect(path: Path):
     try:
         db.execute("PRAGMA foreign_keys = ON")
         version = db.execute("PRAGMA user_version").fetchone()[0]
-        if version not in (0, 1, 2, 3):
+        if version not in (0, 1, 2, 3, 4):
             raise ValueError(f"unsupported database schema version: {version}")
         if version < 3:
             # Acquire the write lock before checking again: concurrent first requests
@@ -66,6 +66,17 @@ def connect(path: Path):
                         "ALTER TABLE fetch_runs ADD COLUMN metrics_json TEXT NOT NULL DEFAULT '{}'"
                     )
                     db.execute("PRAGMA user_version = 3")
+        if version < 4:
+            with db:
+                db.execute("BEGIN IMMEDIATE")
+                if db.execute("PRAGMA user_version").fetchone()[0] < 4:
+                    db.execute("""CREATE TABLE IF NOT EXISTS collection_checkpoints (
+                        source TEXT PRIMARY KEY, policy_hash TEXT NOT NULL,
+                        cursor TEXT, exhausted INTEGER NOT NULL CHECK(exhausted IN (0,1)),
+                        updated_at TEXT NOT NULL, run_id INTEGER NOT NULL,
+                        FOREIGN KEY(run_id) REFERENCES fetch_runs(id)
+                    )""")
+                    db.execute("PRAGMA user_version = 4")
         yield db
     finally:
         db.close()

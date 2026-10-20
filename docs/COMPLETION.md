@@ -4,8 +4,8 @@ Updated 20 October 2026. This is a working India-first local MVP being hardened 
 
 | Area | Implemented and verifiable | Remaining acceptance evidence |
 |---|---|---|
-| Product | Separate routes, categorized skills, readable evidence, personal flowchart, HTML/TXT and CSV exports | Real user walkthroughs establishing whether this changes a useful learning decision |
-| Data engineering | Versioned, atomic ingestion; bounded source fetches; per-database collection lock; provider cache guard; lineage; SQLite migration; typed warehouse; backup and restore | Broader permitted India onsite/hybrid and early-career coverage, ongoing refresh history and operational monitoring |
+| Product | Separate routes, categorized skills, source/work-arrangement evidence filters, readable evidence, personal flowchart, HTML/TXT and filtered CSV exports | Real user walkthroughs establishing whether this changes a useful learning decision |
+| Data engineering | Versioned, atomic ingestion; bounded source fetches; transactional JOA resume checkpoints; per-database collection lock; provider cache guard; lineage; schema v4; current 186-record warehouse/restore drill | Broader permitted India onsite/hybrid and early-career coverage, ongoing refresh history and operational monitoring |
 | Data reliability | 186 current ads with explicit India metadata, 145 with source expiry, quality/readiness endpoints, source/employer concentration and visible uncertainty | Two sources; 143 remote, 4 hybrid, 3 onsite and 36 unknown work modes; 41 unknown expiry dates. No representative national sample or long historical coverage. Missing from a bounded sample does not mean closed |
 | ML | Baseline/rules/JSON classifier, first-five annotation progress, draft readiness and known split-leakage checks, benchmark with fingerprint/provenance/timing | All 30 development drafts remain unreviewed. Human labels and independent India holdout; error analysis and measured improvement over baselines. Synthetic scores cannot satisfy this |
 | Backend/operations | Host/origin/token protection, real HTTP body-limit check, process locks, request IDs/timing, local launcher, Docker recipe and CI smoke job | Functional release 2ff517e passed hosted CI/container. Actual hosting, TLS/access decisions, monitoring and a restore drill on the chosen host remain |
@@ -21,3 +21,5 @@ Updated 20 October 2026. This is a working India-first local MVP being hardened 
 6. Choose a hosting environment and exposure policy, deploy the read-only product with TLS and monitoring, and verify backup/restore there. Keep the annotation tool local. No credentials or paid services are provisioned by assumption.
 
 The software steps can be automated. Human judgment, source access/permissions, user outcomes and independent historical observations cannot be manufactured by adding more code. India remains the launch market; overseas expansion is deferred.
+
+Human review is deferred at the user's request while technical work proceeds. This does not relax the independent-evaluation gate. The remaining public-hosting setup depends on selecting a destination and exposure policy; no hosting account, paid service, public annotation access or automatic recurring collection is provisioned by assumption. A source key is already configured locally for the bounded JOA connector.

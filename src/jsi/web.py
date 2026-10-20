@@ -96,6 +96,8 @@ def dispatch(database: Path, path: str, query: str):
                 "role",
                 "location",
                 "source",
+                "work_mode",
+                "view",
                 "level",
                 "language",
                 "requirement",
@@ -107,14 +109,29 @@ def dispatch(database: Path, path: str, query: str):
             ):
                 raise ValueError("invalid query parameters")
             kwargs = {
-                key: value[0] for key, value in params.items() if key != "deduplicate"
+                key: value[0]
+                for key, value in params.items()
+                if key not in ("deduplicate", "view")
             }
             if "deduplicate" in params:
                 if params["deduplicate"][0] not in ("true", "false"):
                     raise ValueError("invalid boolean")
                 kwargs["deduplicate"] = params["deduplicate"][0] == "true"
+            view = params.get("view", ["full"])[0]
+            if view not in ("full", "product"):
+                raise ValueError("unsupported report view")
             result = dashboard(database, market="india", **kwargs)
-            return 200, json.dumps(result).encode(), "application/json"
+            if view == "product":
+                for posting in result["postings"]:
+                    posting.pop("mentions", None)
+                    for mention in posting["visible_mentions"]:
+                        mention.pop("context", None)
+            result["response_view"] = view
+            return (
+                200,
+                json.dumps(result, separators=(",", ":")).encode(),
+                "application/json",
+            )
         except ValueError:
             return 400, b'{"error":"invalid_filters"}', "application/json"
         except (OSError, sqlite3.Error):

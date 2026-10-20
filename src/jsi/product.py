@@ -2,10 +2,11 @@
 
 from collections import Counter
 from datetime import datetime, timezone
+from functools import lru_cache
 from itertools import combinations
 from pathlib import Path
 import re
-from .baseline import ALIASES
+from .baseline import ALIASES, extract
 from .connectors import SOURCES
 from .dedup import cluster, canonical
 from .extraction import (
@@ -27,12 +28,25 @@ ROLES = {
 }
 
 
+@lru_cache(maxsize=256)
+def _serving_rules(text: str, language: str, version: str) -> tuple:
+    """Bounded immutable, process-local evidence cache, keyed by content/version.
+
+    Reports still read current source state and enforce expiry on every request.
+    Evaluation calls the extractor directly, outside this serving-only cache.
+    """
+    return tuple(
+        tuple(mention.items()) for mention in extract_candidate(text, language)
+    )
+
+
 def dashboard(
     database: Path,
     role: str = "all",
     location: str = "all",
     *,
     source: str = "all",
+    work_mode: str = "all",
     level: str = "all",
     language: str = "all",
     requirement: str = "all",
@@ -58,7 +72,9 @@ def dashboard(
         raise ValueError("unsupported language or requirement")
     if extractor not in ("baseline", "rules"):
         raise ValueError("unsupported extractor")
-    snapshot = report(database, include_expired=False)
+    if work_mode not in ("all", "remote", "hybrid", "onsite", "unknown"):
+        raise ValueError("unsupported work mode")
+    snapshot = report(database, include_expired=False, include_mentions=False)
     if market not in ("all", "india"):
         raise ValueError("unsupported market")
     all_postings = [
@@ -68,22 +84,30 @@ def dashboard(
         posting["geography_evidence"] = india_evidence(posting)
         posting["language"] = language_hint(posting["clean_text"])
         posting["seniority"] = seniority(posting["title"])
-        if extractor == "rules":
-            posting["mentions"] = extract_candidate(
-                posting["clean_text"], posting["language"]
-            )
-        else:
-            for mention in posting["mentions"]:
-                mention["negated"] = False
     selected_records = [
         p
         for p in all_postings
         if (role == "all" or re.search(ROLES[role], p["title"], re.I))
         and (location == "all" or p["location"] == location)
         and (source == "all" or p["source"] == source)
+        and (work_mode == "all" or p["work_mode"] == work_mode)
         and (level == "all" or p["seniority"] == level)
         and (language == "all" or p["language"] == language)
     ]
+    # Extract only the requested cohort. A two-ad filter must not reprocess
+    # hundreds of unrelated descriptions before it can return its result.
+    for posting in selected_records:
+        if extractor == "rules":
+            posting["mentions"] = [
+                dict(mention)
+                for mention in _serving_rules(
+                    posting["clean_text"], posting["language"], VERSION
+                )
+            ]
+        else:
+            posting["mentions"] = extract(posting["clean_text"])
+            for mention in posting["mentions"]:
+                mention["negated"] = False
     selected = (
         cluster(selected_records)
         if deduplicate
@@ -193,6 +217,7 @@ def dashboard(
             "role": role,
             "location": location,
             "source": source,
+            "work_mode": work_mode,
             "level": level,
             "language": language,
             "requirement": requirement,

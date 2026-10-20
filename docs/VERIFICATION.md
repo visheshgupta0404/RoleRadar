@@ -1,5 +1,15 @@
 # Verification — 18 October 2026
 
+## Technical hardening — 20 October 2026
+
+- 94 Python tests, frontend calculations, lint/format, JavaScript syntax and the synthetic benchmark pass with zero skips. New tests cover private resume cursors, exhausted/no-checkpoint behavior, policy mismatch, posting/checkpoint rollback, explicit transaction ownership, full/product response equivalence, work-mode/source filtering before counts, excluded-cohort extraction avoidance and immutable content/version serving-cache reuse. No real API quota was used for these tests.
+- The local schema v4 migration preserved posting/version/fetch history. A new backup was restored to a separate path and produced the same report for all 186 records (142 Himalayas, 44 JOA). DuckDB and both Parquet exports agree: 186 postings, 2,452 rule mentions; every mention's offsets match the canonical text. `scripts/verify_snapshot.py` reproduces this drill; CI also runs it on synthetic data.
+- Same-dataset all-role response sizes: full 3,020,518 bytes; product 1,619,881 bytes (about 46% smaller). Text, evidence, versions, counts and attribution remain; duplicate mention arrays/contexts are omitted only from the product view. Advanced JSON retains full data.
+- Browser checks: 102 DE ads unfiltered, 28 for JOA, two for JOA/hybrid, zero for Himalayas/hybrid. Filtered URL survives refresh and back; navigating to My report restores all 102 DE ads. Downloaded CSV has two hybrid rows, source/work filter columns and linked required credit. Clear filters restores the full cohort. Desktop 1365/1350 and mobile 390/375 viewport/content widths show no horizontal overflow; temporary overrides reset. Screenshot: ignored `work/technical-release/job-filters.jpg`.
+- An initial narrow-filter request timed out while all 186 descriptions were extracted. Extraction now runs only on the requested cohort, and a bounded immutable serving cache avoids repeating rule work. Source state and expiry are still checked per request. Local timing is diagnostic, not a throughput/SLA claim; evaluation bypasses the serving cache.
+- Human review is deferred: the semantic dataset fingerprint remains `3968ae7624313ea00673c805bd63aba7441e640800d938922a30621f440e8531`, 30 drafts and zero human labels. No model activated. `.env` remains ignored and is now explicitly excluded from Docker context. Public hosting and independently measured real-data accuracy remain pending.
+- Hosted CI is checked against the pushed technical commit; historical CI references below apply only to their stated releases.
+
 ## Additional India source readiness — 20 October 2026
 
 - 85 Python tests and the frontend/lint/format/syntax/synthetic benchmark checks pass. JOA synthetic response tests cover explicit published India versus inferred/foreign geography, unknown work mode, date-only handling, bounded records and pages, opaque/repeated cursors, backup/idempotency, failed-page rollback, schema/URL errors, no-key/no-write behavior and credential redirect refusal. Synthetic declarations are not real imported jobs or ML accuracy evidence. PowerShell collection script parses successfully.

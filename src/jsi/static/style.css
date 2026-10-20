@@ -1252,3 +1252,6 @@ footer {
 .review-original {border-top:0;}
 .review-app .job-glance {padding:20px;margin:22px 0;}
 @media(max-width:780px){.review-document #review-glance{padding:0 18px;}.review-original>summary{padding:18px;}.job-glance{padding:16px;}}
+.job-filters{display:flex;align-items:end;gap:16px;margin:20px 0;flex-wrap:wrap;}
+.job-filters label{min-width:200px;font-size:12px;font-weight:650;}
+@media(max-width:650px){.job-filters{display:grid;grid-template-columns:1fr;}.job-filters label{min-width:0;}}

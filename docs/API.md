@@ -13,7 +13,9 @@ Local base URL: `http://127.0.0.1:8765`. Public reports enforce India scope on t
 
 Report parameters: `role=all|data|ml`, `level=all|entry|senior|unspecified`, `language=all|en-likely|other-or-unknown`, `requirement=all|required|preferred|mentioned|unclear|negated`, `extractor=baseline|rules`, `deduplicate=true|false`, and exact `source` / `location` labels returned in the filter metadata. Unknown parameters or duplicate values are rejected with 400. There is no country override. Empty valid cohorts return 200 with zero counts, not invented recommendations. `HEAD` is supported by the WSGI service.
 
-Example: `/api/report?role=data&level=entry&extractor=rules`.
+Additional report parameters: `work_mode=all|remote|hybrid|onsite|unknown` and `view=full|product`. Work mode and source are applied before grouping/counting; unknown means not established by the source, never assumed remote. The default full view retains technical mention contexts and provenance. The product view omits the duplicate `mentions` array and redundant mention `context`; it preserves canonical text, visible mention offsets/evidence, versions, counts and attribution. The web app uses the product view; Advanced JSON requests the full view explicitly. The private collection checkpoint/cursor is never part of either report.
+
+Example: `/api/report?role=data&source=joa&work_mode=hybrid&extractor=rules&view=product`.
 
 Each posting carries source identity/link, observation date, source publication/expiry dates when known, cleaning/content versions, country/work-mode metadata, grouping members and exact skill spans in cleaned Unicode code points. JavaScript consumers must account for code points rather than UTF-16 indices. Source expiry is evidence about the source date, not independent proof that the employer is hiring.
 

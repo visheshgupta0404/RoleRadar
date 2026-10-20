@@ -61,7 +61,7 @@ const RoleRadarExports = {
   jobRows(report, postings, catalog, selected) {
     const labels = new Map(catalog.map(skill => [skill.id, skill.label]));
     return [
-      ['Job title', 'Company', 'Location', 'Experience (title based)', 'Skills mentioned', 'Description preview', 'Original job links', 'Sources', 'Posted (UTC)', 'Collected (UTC)', 'Source expiry (UTC)', 'Role filter', 'Experience filter', 'Evidence skill filter', 'Coverage', 'Data type'],
+      ['Job title', 'Company', 'Location', 'Experience (title based)', 'Skills mentioned', 'Description preview', 'Original job links', 'Sources', 'Posted (UTC)', 'Collected (UTC)', 'Source expiry (UTC)', 'Role filter', 'Experience filter', 'Evidence skill filter', 'Coverage', 'Work arrangement', 'Source filter', 'Work arrangement filter', 'Data type'],
       ...postings.map(posting => [
         posting.title, posting.company, posting.location, this.level(posting.seniority),
         [...new Set(posting.visible_mentions.filter(m => !m.negated).map(m => labels.get(m.skill) || m.skill))].join('; '),
@@ -71,6 +71,9 @@ const RoleRadarExports = {
         posting.posted_at, posting.observed_at, posting.expires_at,
         this.role(report.filters.role), this.level(report.filters.level), selected ? labels.get(selected) || selected : 'All skills',
         'Explicit India postings; check original work mode, eligibility and current status',
+        posting.work_mode === 'unknown' ? 'Not stated by source' : posting.work_mode || 'Not stated by source',
+        report.filters.source === 'all' || !report.filters.source ? 'All sources' : report.filters.source,
+        report.filters.work_mode === 'all' || !report.filters.work_mode ? 'All arrangements' : report.filters.work_mode,
         report.mode === 'synthetic' ? 'Fictional demo data' : 'Collected source ads',
       ]),
     ];

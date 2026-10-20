@@ -1,6 +1,7 @@
 """Atomic import and evidence-backed snapshot reporting."""
 
 from collections import Counter
+from contextlib import nullcontext
 from dataclasses import asdict
 from datetime import datetime, timezone
 import hashlib
@@ -21,8 +22,10 @@ def ingest(input_path: Path, database: Path) -> dict:
     return ingest_rows(rows, database)
 
 
-def ingest_rows(rows: list, database: Path) -> dict:
-    """Validate and commit a supplied batch without writing an intermediate corpus."""
+def ingest_rows(rows: list, database: Path, *, connection=None) -> dict:
+    """Validate a batch; an optional caller-owned transaction includes checkpoints."""
+    if connection is not None and not connection.in_transaction:
+        raise ValueError("caller-owned ingestion needs an active transaction")
     if not isinstance(rows, list) or not rows:
         raise ValueError("input must be a nonempty JSON list")
     prepared = []
@@ -56,7 +59,10 @@ def ingest_rows(rows: list, database: Path) -> dict:
         except ValueError as exc:
             raise ValueError(f"record {index}: {exc}") from exc
     inserted = 0
-    with connect(database) as db, db:
+    with (
+        connect(database) if connection is None else nullcontext(connection) as db,
+        db if connection is None else nullcontext(),
+    ):
         for posting, text, digest in prepared:
             # One observation time cannot claim two different versions.
             existing = db.execute(
@@ -103,8 +109,13 @@ def ingest_rows(rows: list, database: Path) -> dict:
 
 
 def report(
-    database: Path, *, include_expired: bool = True, as_of: str | None = None
+    database: Path,
+    *,
+    include_expired: bool = True,
+    as_of: str | None = None,
+    include_mentions: bool = True,
 ) -> dict:
+    """Latest source snapshot; callers doing cohort extraction can omit baseline work."""
     if not database.is_file():
         raise ValueError("database does not exist; import postings first")
     with connect(database) as db:
@@ -126,7 +137,7 @@ def report(
         )
         if expired and not include_expired:
             continue
-        mentions = extract(row["clean_text"])
+        mentions = extract(row["clean_text"]) if include_mentions else []
         counts.update({mention["skill"] for mention in mentions})
         evidence.append(
             {

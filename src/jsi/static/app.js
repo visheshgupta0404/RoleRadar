@@ -64,6 +64,12 @@ function renderRecommendations(){
 }
 function safeLink(url,text){try{const parsed=new URL(url);if(!['https:','http:'].includes(parsed.protocol))return make('span',text);const a=make('a',text);a.href=parsed.href;a.target='_blank';a.rel='noopener noreferrer';return a;}catch{return make('span',text);}}
 function evidence(){
+  const sourceSelect=el('job-source');sourceSelect.replaceChildren();
+  const names={himalayas:'Himalayas',joa:'Job Opportunities API',synthetic:'Demo data'};
+  ['all',...state.filters.available_sources.filter(s=>s!=='all')].forEach(id=>{const option=make('option',id==='all'?'All sources':Object.hasOwn(names,id)?names[id]:id);option.value=id;sourceSelect.append(option);});
+  if(![...sourceSelect.options].some(option=>option.value===state.filters.source)){const option=make('option','Source not in local data');option.value=state.filters.source;sourceSelect.append(option);}
+  sourceSelect.value=state.filters.source;el('job-work-mode').value=state.filters.work_mode||'all';
+  el('reset-job-filters').hidden=state.filters.source==='all'&&(state.filters.work_mode||'all')==='all';
   el('evidence').replaceChildren();el('evidence-title').textContent=selected?`${skillName(selected)}: what the job ads say`:'Read the job evidence';el('clear-evidence').hidden=!selected;
   const postings=state.postings.filter(p=>!selected||p.visible_mentions.some(m=>m.skill===selected&&!m.negated));
   el('evidence-count').textContent=`${postings.length} job ads`;
@@ -105,10 +111,11 @@ function renderSkills(){
   if(!state.postings.length)el('skills').append(make('p','No skill evidence for this target yet. Change your target in My skills.','muted'));
   RoleRadarInsights.countSkills(state.postings).forEach(s=>{const row=make('button',undefined,'skill-row');row.type='button';row.setAttribute('aria-pressed',String(selected===s.skill));const track=make('span',undefined,'track'),fill=make('span',undefined,'fill');fill.style.width=`${s.posting_count/state.postings.length*100}%`;track.append(fill);row.append(make('span',skillName(s.skill)),track,make('span',`${s.posting_count} / ${state.postings.length}`,'fraction'));row.addEventListener('click',()=>selectEvidence(s.skill));el('skills').append(row);});
 }
-async function requestReport(role,level){const params=new URLSearchParams({role,level,extractor:'rules'});const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),20000);try{const response=await fetch(`/api/report?${params}`,{signal:abort.signal});if(!response.ok)throw new Error('Report unavailable');const data=await response.json();if(data.market!=='india')throw new Error('Incorrect market');return data;}finally{clearTimeout(timeout);}}
+async function requestReport(role,level,source='all',workMode='all',view='product'){const params=new URLSearchParams({role,level,source,work_mode:workMode,view,extractor:'rules'});const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),20000);try{const response=await fetch(`/api/report?${params}`,{signal:abort.signal});if(!response.ok)throw new Error('Report unavailable');const data=await response.json();if(data.market!=='india')throw new Error('Incorrect market');return data;}finally{clearTimeout(timeout);}}
 function setBusy(value){
   busy=value;
   document.querySelectorAll('#builder input,#builder select,#builder button').forEach(n=>n.disabled=value);
+  for(const id of ['job-source','job-work-mode','reset-job-filters'])el(id).disabled=value;
   el('refresh').textContent=value?'Loading…':'Build my report →';
   el('route-loading').hidden=!value;
   el('export').disabled=value||!state;
@@ -187,7 +194,7 @@ async function navigate(destination,{push=true,focus=true}={}){
   if(route.role)el('role').value=route.role;
   if(route.level)el('level').value=route.level;
   persistPreferences();
-  const url=RoleRadarNavigation.url(route.path,el('role').value,el('level').value,route.skill);
+  const url=RoleRadarNavigation.url(route.path,el('role').value,el('level').value,route.skill,route.source,route.workMode);
   if(push&&location.pathname+location.search!==url)history.pushState(null,'',url);
   else if(!push)history.replaceState(null,'',url);
   document.title=`RoleRadar · ${RoleRadarNavigation.pages[route.path].title}`;
@@ -209,8 +216,8 @@ async function navigate(destination,{push=true,focus=true}={}){
       }else el('mode').textContent='Set your target and skills, then build your report.';
     }else{
       const role=el('role').value,level=el('level').value;
-      if(!state||state.filters.role!==role||state.filters.level!==level){
-        const report=await requestReport(role,level);
+      if(!state||state.filters.role!==role||state.filters.level!==level||state.filters.source!==route.source||(state.filters.work_mode||'all')!==route.workMode){
+        const report=await requestReport(role,level,route.source,route.workMode);
         if(revision!==routeRevision)return;
         state=report;catalog=state.taxonomy;
       }
@@ -232,7 +239,9 @@ el('profile-search').addEventListener('input',profile);
 el('clear-skills').addEventListener('click',()=>{known.clear();profile();updateProfile();});
 for(const id of ['role','level'])el(id).addEventListener('change',()=>{persistPreferences();navigationLinks(location.pathname);});
 el('broaden').addEventListener('click',()=>{el('level').value='all';build();});
-el('clear-evidence').addEventListener('click',()=>navigate(RoleRadarNavigation.url('/jobs',el('role').value,el('level').value)));
+el('clear-evidence').addEventListener('click',()=>navigate(RoleRadarNavigation.url('/jobs',el('role').value,el('level').value,null,el('job-source').value,el('job-work-mode').value)));
+for(const id of ['job-source','job-work-mode'])el(id).addEventListener('change',()=>navigate(RoleRadarNavigation.url('/jobs',el('role').value,el('level').value,selected,el('job-source').value,el('job-work-mode').value)));
+el('reset-job-filters').addEventListener('click',()=>navigate(RoleRadarNavigation.url('/jobs',el('role').value,el('level').value,selected)));
 el('more').addEventListener('click',()=>{pageSize+=3;evidence();});
 el('export').addEventListener('click',saveReport);
 el('export-skills').addEventListener('click',()=>{
@@ -258,7 +267,7 @@ el('export-report').addEventListener('click',async()=>{
   }catch{el('error').hidden=false;el('error-message').textContent='The visual report could not download. Try again, or download the text summary.';}
   finally{el('export-report').disabled=busy||!state;}
 });
-el('export-json').addEventListener('click',()=>{if(state)download('roleradar-report.json',JSON.stringify({...state,selected_profile:[...known],profile_type:'self_reported'},null,2),'application/json');});
+el('export-json').addEventListener('click',async()=>{if(!state)return;try{el('export-json').disabled=true;const report=await requestReport(state.filters.role,state.filters.level,state.filters.source,state.filters.work_mode||'all','full');download('roleradar-report.json',JSON.stringify({...report,selected_profile:[...known],profile_type:'self_reported'},null,2),'application/json');}catch{el('error').hidden=false;el('error-message').textContent='Full developer data could not download. Try again.';}finally{el('export-json').disabled=busy;}});
 el('retry').addEventListener('click',()=>navigate(location.href,{push:false}));
 document.addEventListener('click',event=>{
   const link=event.target.closest('a[data-route]');

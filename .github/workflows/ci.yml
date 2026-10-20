@@ -23,6 +23,7 @@ jobs:
           path: work/verification/ci.json
       - run: jsi --database data/demo.sqlite import examples/postings.synthetic.json
       - run: jsi --database data/demo.sqlite report
+      - run: python scripts/verify_snapshot.py --database data/demo.sqlite --output work/ci-restore-drill
       - run: jsi evaluate examples/annotations.synthetic.json
       - run: python -m pip wheel --no-deps . --wheel-dir dist
   container:
@@ -42,6 +43,16 @@ jobs:
           assert report['market'] == 'india'
           assert report['mode'] == 'synthetic'
           assert report['coverage']['posting_count'] == 6
+          with urllib.request.urlopen('http://127.0.0.1:8765/api/report?role=data&work_mode=hybrid&view=product') as response:
+              filtered = json.load(response)
+          assert filtered['response_view'] == 'product'
+          assert filtered['coverage']['posting_count'] == 0
+          try:
+              urllib.request.urlopen('http://127.0.0.1:8765/api/annotations')
+          except urllib.error.HTTPError as error:
+              assert error.code == 404
+          else:
+              raise AssertionError('Container unexpectedly exposes annotations')
           PY
       - if: always()
         run: docker logs roleradar-smoke; docker rm -f roleradar-smoke

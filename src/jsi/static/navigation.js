@@ -32,14 +32,18 @@ const RoleRadarNavigation = {
       role: parsed.searchParams.has('role') ? preferences.role : null,
       level: parsed.searchParams.has('level') ? preferences.level : null,
       skill: parsed.pathname === '/jobs' ? parsed.searchParams.get('skill') : null,
+      source: parsed.pathname==='/jobs'&&/^[a-z][a-z0-9_]{0,49}$/.test(parsed.searchParams.get('source')||'')?parsed.searchParams.get('source'):'all',
+      workMode: parsed.pathname==='/jobs'&&['remote','hybrid','onsite','unknown'].includes(parsed.searchParams.get('work_mode'))?parsed.searchParams.get('work_mode'):'all',
     };
   },
-  url(path, role = 'data', level = 'all', skill = null) {
+  url(path, role = 'data', level = 'all', skill = null, source = 'all', workMode = 'all') {
     if (!Object.hasOwn(this.pages, path)) throw new Error('Unknown product route');
     if (['/', '/profile'].includes(path)) return path;
     const safe = this.preferences(JSON.stringify({role, level}));
     const params = new URLSearchParams({role: safe.role, level: safe.level});
     if (path === '/jobs' && typeof skill === 'string' && /^[a-z][a-z0-9_]{0,49}$/.test(skill)) params.set('skill', skill);
+    if(path==='/jobs'&&source!=='all'&&/^[a-z][a-z0-9_]{0,49}$/.test(source))params.set('source',source);
+    if(path==='/jobs'&&['remote','hybrid','onsite','unknown'].includes(workMode))params.set('work_mode',workMode);
     return `${path}?${params}`;
   },
 };

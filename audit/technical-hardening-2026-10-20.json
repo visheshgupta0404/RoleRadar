@@ -1,0 +1,54 @@
+{
+  "generated_at": "2026-10-20T09:18:45.573474+00:00",
+  "schema_version": 4,
+  "history_preserved": true,
+  "restore_report_equal": true,
+  "health": {
+    "status": "ready",
+    "postings": 186,
+    "unexpired_or_unknown_expiry": 186,
+    "latest_observation": "2026-10-20T08:54:24.381800+00:00",
+    "age_hours": 0.4,
+    "stale": false,
+    "unfinished_runs": 0,
+    "latest_fetch": {
+      "status": "success",
+      "finished_at": "2026-10-20T08:54:39.413330+00:00",
+      "error_type": null
+    }
+  },
+  "latest_source_records": 186,
+  "sources": {
+    "himalayas": 142,
+    "joa": 44
+  },
+  "warehouse": {
+    "schema_version": 2,
+    "generated_at": "2026-10-20T09:18:41.204570+00:00",
+    "postings": 186,
+    "skill_mentions": 2452,
+    "extractor": "rules-0.4",
+    "scope": "latest source postings; not deduplicated; rule labels unvalidated"
+  },
+  "all_warehouse_evidence_spans_verified": true,
+  "report_bytes": {
+    "full": 3020518,
+    "product": 1619881
+  },
+  "scope": "local software/data recovery evidence; no human labels or ML accuracy",
+  "annotation_dataset_sha256": "3968ae7624313ea00673c805bd63aba7441e640800d938922a30621f440e8531",
+  "human_reviewed": 0,
+  "human_review_deferred": true,
+  "software_tests": 94,
+  "quota_used_for_this_change": 0,
+  "browser": {
+    "unfiltered_de": 102,
+    "joa_de": 28,
+    "joa_hybrid_de": 2,
+    "himalayas_hybrid_de": 0,
+    "csv_hybrid_rows": 2,
+    "refresh_and_back_filters": true,
+    "report_returns_to_full_role_cohort": true,
+    "mobile_horizontal_overflow": false
+  }
+}

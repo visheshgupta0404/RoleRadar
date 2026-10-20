@@ -6,7 +6,7 @@
 
 - India-scoped public API collection from Himalayas (legacy JobTech/Remote OK adapters retained for later research), with bounded pagination/retries, source links and fetch-run status.
 - Validated canonical records, atomic SQLite migrations, version history, structured country/work-mode/expiry metadata, late-arrival handling and repeat-import safety.
-- Separate DE and AI/ML title cohorts, source/location/seniority/language filters and exact-text consolidation.
+- Separate DE and AI/ML title cohorts, source/work-arrangement/location/seniority/language filters and exact-text consolidation. The job evidence page has source and work-arrangement dropdowns with a clear-filter action.
 - Original eight-skill baseline plus an expanded dictionary with conservative English requirement/negation rules.
 - Skill frequencies, co-occurrence, source evidence, self-reported profile comparison, readable reports and spreadsheet downloads.
 - Categorized skill selection (languages, SQL, libraries, data tools, databases, cloud and analytics), global search and removable selection chips. Job descriptions lead with up to five short source highlights and skill chips; the original text stays collapsed for deeper checks.
@@ -46,6 +46,8 @@ To open the app without terminal commands, double-click **Open RoleRadar.cmd** i
 
 Role and experience filters travel in report/evidence URLs. Your selected skills stay in this tab's session storage, survive refresh, and are not included in URLs. Direct links and browser back/forward work. No account or server-side profile storage is used.
 
+On Job evidence, source and work-arrangement choices also survive refresh/back through the URL. They apply to that page and its CSV export; report/skill pages return to the full role/experience cohort. Unknown work arrangements are labeled **Not stated by source**. The product API avoids duplicate mention/context payloads; Advanced JSON keeps the full technical view.
+
 For a terminal-based start:
 
 ```powershell
@@ -68,9 +70,9 @@ India collection on 18 October 2026: 87 relevant Himalayas records/groups: 31 DE
 
 Earlier single-source expansion on 20 October 2026: 142 served India records/groups, comprising 74 DE and 68 AI/ML, across 100 employers. The five-page refresh added 55 previously unseen source IDs and updated observations; served counts rose from 84 to 142 after source expiry updates. All 142 have explicit India evidence, source links and expiry dates. Only one DE title and zero AI/ML titles are explicitly junior/entry level; unspecified titles are not classified as junior. [Aggregate collection and verification evidence](audit/india-coverage-expansion-2026-10-20.json) contains no job-description corpus.
 
-## Current next milestone: human evaluation
+## Human evaluation: deferred at your request
 
-The local India development pilot has 30 unreviewed drafts and no measured extraction accuracy. Open `/annotate` to review the first five, record actual minutes and note ambiguous cases before finishing the rest. The workspace displays human-review progress and a short labeling guide. Run `python -m jsi.cli review-readiness data/annotations/india-development-pilot.json` for draft validation and known split-leakage checks without creating labels or scores. See [the review guide](docs/ANNOTATION_GUIDE.md). Wider India coverage, independent holdout evaluation, real user walkthroughs and hosting remain pending.
+The local India development pilot has 30 unreviewed drafts and no measured extraction accuracy. Human review is deferred while technical work is completed; no automatic human labels or model activation will replace it. When ready, open `/annotate` to review the first five, record actual minutes and note ambiguous cases before finishing the rest. The workspace displays human-review progress and a short labeling guide. Run `python -m jsi.cli review-readiness data/annotations/india-development-pilot.json` for draft validation and known split-leakage checks without creating labels or scores. See [the review guide](docs/ANNOTATION_GUIDE.md). Wider India coverage, independent holdout evaluation, real user walkthroughs and hosting remain pending.
 
 ## User experience
 

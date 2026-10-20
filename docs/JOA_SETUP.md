@@ -16,7 +16,15 @@ An existing database is backed up to `data/backups/` before collection. Paginati
 
 The command reports returned rows, accepted unique rows, rejections, page count and whether more pages are available. The provider's account usage is authoritative for billing/allowance, including retries and rereads. Stop after the first pilot to inspect completeness, India/role relevance, duplicate families and source concentration before using more allowance. Do not create multiple free keys to evade a plan limit.
 
-Each manual run starts at the newest matching page; cross-run backfill cursors are not implemented. Rerunning immediately can spend allowance on the same rows rather than add new source IDs. The first live run used 100 of 1,000 free monthly records. The API rejected `require_fields=country` despite its broader documentation; the working request requires the published description and applies the country-provenance rule locally. That initial validation failure committed no job rows.
+By default a run starts at the newest matching page. For backfill after a successful checkpointed run, use:
+
+```powershell
+.\scripts\collect-joa.ps1 -Records 100 -Resume
+```
+
+Schema v4 stores the opaque cursor privately with a hash of the fixed query/scope policy. Posting writes, success status and cursor advancement commit together; failed batches leave the previous checkpoint intact. Resume refuses a missing/mismatched checkpoint and stops without network access when exhausted. Expired/rejected provider cursors require inspecting the failure and deliberately starting a fresh bounded run without `-Resume`. No cursor is exposed in reports or logs. Resume does not guarantee a frozen source snapshot or eliminate provider-side rereads. A fresh run deliberately replaces the checkpoint and may reread recent ads. The earlier 100-record pilot predates checkpoint support; its cursor cannot be reconstructed, so its next run must start fresh. No additional allowance was spent verifying this change; transaction/recovery paths use synthetic responses.
+
+The first live run used 100 of 1,000 free monthly records. The API rejected `require_fields=country` despite its broader documentation; the working request requires the published description and applies the country-provenance rule locally. That initial validation failure committed no job rows.
 
 Public display requires visible linked **Data: Job Opportunities API** credit; the site and exports include it. Act on source takedown requests. Source-provided expiry is retained where available; unknown expiry or a previous live response does not prove a job remains open. Refresh/status verification and operational costs must be measured before a hosted launch. The existing 30-record human annotation pilot is not replaced, labeled or used as independent holdout automatically.
 

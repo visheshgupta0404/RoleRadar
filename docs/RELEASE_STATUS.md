@@ -5,17 +5,18 @@ Updated 20 October 2026. Working local India-first MVP; not a validated ML produ
 ## Implemented and tested locally
 
 - Separate product routes, categorized/searchable skill selection, tab-session profiles, readable evidence, personal flowchart, HTML/TXT and CSV exports; JSON behind Advanced.
-- Source connectors and transactional, versioned ingestion; schema v3 preserves structured country restrictions, work mode and source expiry. Atomic migration preserves legacy hashes and observations.
+- Source connectors and transactional, versioned ingestion; schema v4 adds private, policy-bound JOA resume checkpoints to the existing geography/work-mode/expiry metadata. Posting writes, success status and pagination progress commit together. Atomic migrations preserve legacy hashes and observations.
 - Known expired ads excluded from public reports; unknown expiry stays unknown. Quality, liveness and readiness endpoints expose coverage and source/employer concentration.
 - OS-owned collection and annotation locks, daily provider-cache guard, fetch coverage/timing ledger, atomic draft/history persistence and request IDs/status/timing logs.
 - Real Waitress HTTP test accepts a 4,000-character draft note, rejects an oversized body and leaves the synthetic review unreviewed. The local research API cannot bind publicly through the CLI.
 - Dictionary/rules/classifier evaluation, provenance/overlap guards and a reproducible extractor benchmark; synthetic benchmarks remain blocked for real-model release review. Draft readiness checks and first-five human progress are available in the local annotation workspace.
-- Typed India warehouse, online backup and a successful 87-record restore drill. Optional DuckDB/serve checks are installed locally.
-- 85 current Python tests, frontend calculation checks, lint/format and a release-check script. Earlier functional release 2ff517e passed hosted Python 3.11–3.14 verification/package jobs and Docker readiness/India demo smoke; see https://github.com/visheshgupta0404/RoleRadar/actions/runs/39391945215 . Current source-preparation release CI is checked after push.
+- Typed India warehouse, online backup and a successful current 186-record migration/restore/export drill with 2,452 verified rule-evidence spans. `scripts/verify_snapshot.py` makes the drill repeatable. Optional DuckDB/serve checks are installed locally.
+- Job evidence source/work-arrangement filters, URL persistence and filtered CSV metadata. Product report payload is smaller; Advanced retains the full API view. Rule extraction runs after cohort filtering and uses a bounded immutable content/language/version cache only for serving; source state/expiry is checked on each request. Evaluation bypasses this cache.
+- 94 current Python tests, frontend calculation checks, lint/format and a release-check script. Data-pilot release b49f400 passed hosted Python 3.11–3.14 verification/package jobs and Docker readiness/India demo smoke; see https://github.com/visheshgupta0404/RoleRadar/actions/runs/39397599678 . Current technical release CI is checked after push.
 
 ## Data evidence
 
-Before the second-source pilot, the 20 October expansion served 142 India ads: 74 DE and 68 ML/AI across 100 employers, remote-only from Himalayas. All have explicit India evidence, links and expiry metadata. Only one DE title and zero ML titles explicitly indicate junior/entry level; this is a sampling limitation, not a national hiring conclusion. The 30 DE development drafts remain unreviewed and extraction accuracy is unknown. The last backup/restore drill and warehouse export used the earlier 87-record snapshot, not all 142 current records.
+Before the second-source pilot, the 20 October expansion served 142 India ads: 74 DE and 68 ML/AI across 100 employers, remote-only from Himalayas. All have explicit India evidence, links and expiry metadata. Only one DE title and zero ML titles explicitly indicated junior/entry level at that checkpoint; this is a sampling limitation, not a national hiring conclusion. The 30 DE development drafts remain unreviewed and extraction accuracy is unknown. Human labeling is deferred at the user's request; technical verification does not satisfy that gate.
 
 A further five-source documentation/metadata screen added no connector or job descriptions: rights/access or explicit India coverage were unresolved. See `audit/india-source-screen-2026-10-20.json`. Draft readiness validation found no current structural/leakage issues, but cannot establish human truth or independent sampling.
 

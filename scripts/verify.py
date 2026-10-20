@@ -35,6 +35,7 @@ def main():
                 "src",
                 "tests",
                 "scripts/verify.py",
+                "scripts/verify_snapshot.py",
             ],
         ),
         (
@@ -48,6 +49,7 @@ def main():
                 "src",
                 "tests",
                 "scripts/verify.py",
+                "scripts/verify_snapshot.py",
             ],
         ),
         (

@@ -1,6 +1,7 @@
 param(
     [string]$Database = 'data/roleradar-india.sqlite',
-    [ValidateRange(1, 500)][int]$Records = 100
+    [ValidateRange(1, 500)][int]$Records = 100,
+    [switch]$Resume
 )
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
@@ -15,7 +16,9 @@ try {
         }
     }
     if (-not $env:JOA_API_KEY) { throw 'Add your free key to JOA_API_KEY in the local .env file. Do not send it in chat.' }
-    & (Join-Path $projectRoot '.venv\Scripts\python.exe') -m jsi.cli --database $Database collect-joa --records $Records
+    $joaArguments = @('-m', 'jsi.cli', '--database', $Database, 'collect-joa', '--records', $Records)
+    if ($Resume) { $joaArguments += '--resume' }
+    & (Join-Path $projectRoot '.venv\Scripts\python.exe') @joaArguments
     if ($LASTEXITCODE -ne 0) { throw 'Collection failed. Check key/quota/network; existing postings are retained. See fetch-run error type.' }
 } finally {
     $env:JOA_API_KEY = $previousKey

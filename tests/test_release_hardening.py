@@ -49,7 +49,7 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(report(self.db)["postings"][0]["content_hash"], before)
         self.assertEqual(ingest_rows([posting()], self.db)["observations_inserted"], 0)
         with connect(self.db) as db:
-            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 3)
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 4)
             self.assertEqual(
                 db.execute("SELECT COUNT(*) FROM posting_versions").fetchone()[0], 1
             )

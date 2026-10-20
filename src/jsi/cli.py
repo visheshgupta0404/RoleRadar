@@ -65,6 +65,11 @@ def main() -> int:
         "collect-joa", help="budgeted India collection using local JOA_API_KEY"
     )
     joa.add_argument("--records", type=int, default=100)
+    joa.add_argument(
+        "--resume",
+        action="store_true",
+        help="continue a matching successful private checkpoint",
+    )
     collector.add_argument(
         "--force-refresh",
         action="store_true",
@@ -135,7 +140,7 @@ def main() -> int:
         elif args.command == "collect-joa":
             from .joa import collect_joa
 
-            result = collect_joa(args.database, args.records)
+            result = collect_joa(args.database, args.records, resume=args.resume)
         elif args.command == "collect":
             result = collect(
                 args.database,

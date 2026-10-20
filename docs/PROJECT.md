@@ -1,5 +1,9 @@
 # Project contract and staged delivery
 
+## Technical completion checkpoint — 20 October 2026
+
+Human review is deferred at the user's request; the 30-record development draft is unchanged. Technical work adds schema v4 private JOA resume checkpoints with transactional progress, source/work-arrangement dropdowns and URL-aware filtered CSV exports, a smaller product API view, and serving-only content/version evidence caching after cohort selection. The default full API view and uncached evaluation behavior remain available. Environment files are excluded from Docker build context. A repeatable local restore/warehouse drill verifies all 186 current records and 2,452 rule mentions without changing posting history or labels. RELEASE_STATUS.md and COMPLETION.md distinguish these checks from human evaluation and public hosting, which remain pending.
+
 ## Additional India data checkpoint — 20 October 2026
 
 The manual Job Opportunities API pilot imported 44 source ads from 100 returned records after strict role and published-country checks (20 outside role; 36 country-inferred/unknown excluded). Total served: 186, comprising 102 DE and 84 AI/ML, with two sources and 134 employer names. Modes: 143 remote, 4 hybrid, 3 onsite, 36 unknown. The connector backs up before collection, preserves provider/listing identity, budgets returned records, handles cursor failures and emits linked credit in the site/exports. The live API rejected requiring country through require_fields; the corrected request requires source descriptions and checks published India country locally. This initial 422 committed no rows; the corrected four-page pilot succeeded. Free Explore usage: 100/1000 records. Default Himalayas refresh stays daily guarded. Independent description completeness, representative sampling and accuracy remain pending; no model or human labels were created.
