@@ -60,9 +60,11 @@ This opens the existing local data, not a fresh fetch. The review workspace is h
 .\scripts\refresh.ps1
 ```
 
-The India database is `data/roleradar-india.sqlite`. Default collection uses Himalayas with `country=IN` and `exclude_worldwide=true`; run at most once per day because the provider caches daily. This is a single bounded refresh, not an installed recurring task. It records each source's outcome and returns nonzero if a source fails. Disappearance is never treated as confirmed expiry. The collector now enforces that daily cache guard and prevents overlapping writes. Review [source decisions](docs/SOURCES.md) before adding data sources or changing how their text is used.
+The India database is `data/roleradar-india.sqlite`. Default collection uses Himalayas with `country=IN` and `exclude_worldwide=true`; run at most once per day because the provider caches daily. The refresh script now allows five pages per role query (at most 20 requests); use `scripts/refresh.ps1 -Pages 2` for the earlier smaller bound. This is a single bounded refresh, not an installed recurring task. It records each source's outcome and returns nonzero if a source fails. Disappearance is never treated as confirmed expiry. The collector enforces the daily cache guard and prevents overlapping writes. Review [source decisions](docs/SOURCES.md) before adding data sources or changing how their text is used.
 
 India collection on 18 October 2026: 87 relevant Himalayas records/groups: 31 DE and 56 AI/ML. All explicitly list India in source country restrictions; worldwide-only/unknown locations are excluded. This is remote-role coverage from one source, not a representative estimate of Indian hiring or fresher demand. The earlier 49-record overseas database is preserved separately and no longer served. English-likely is a heuristic, not a verified label. Counts change with filters and later collection.
+
+Latest expansion on 20 October 2026: 142 served India records/groups, comprising 74 DE and 68 AI/ML, across 100 employers. The five-page refresh added 55 previously unseen source IDs and updated observations; served counts rose from 84 to 142 after source expiry updates. All 142 have explicit India evidence, source links and expiry dates. Only one DE title and zero AI/ML titles are explicitly junior/entry level; unspecified titles are not classified as junior. [Aggregate collection and verification evidence](audit/india-coverage-expansion-2026-10-20.json) contains no job-description corpus.
 
 ## User experience
 

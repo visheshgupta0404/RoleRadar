@@ -1,0 +1,146 @@
+{
+  "generated_at": "2026-10-20T04:52:44.376251+00:00",
+  "before": {
+    "stored_source_ids": 87,
+    "roles": {
+      "data": {
+        "coverage": {
+          "posting_count": 31,
+          "source_record_count": 31,
+          "source_expiry_known": 30,
+          "source_expiry_unknown": 1,
+          "employer_count": 24,
+          "largest_employer_share": 0.1613,
+          "duplicates_consolidated": 0,
+          "deduplication": "exact normalized company/title/location/text",
+          "total_postings": 84,
+          "source_counts": {
+            "himalayas": 31
+          },
+          "observed_from": "2026-10-18T15:11:12.476274+00:00",
+          "observed_to": "2026-10-18T18:59:04.277015+00:00",
+          "unknown_locations": 0,
+          "observation_days": 1,
+          "trend_status": "Not enabled: comparable historical cohort coverage has not been established."
+        },
+        "entry_title_count": 1
+      },
+      "ml": {
+        "coverage": {
+          "posting_count": 53,
+          "source_record_count": 53,
+          "source_expiry_known": 53,
+          "source_expiry_unknown": 0,
+          "employer_count": 40,
+          "largest_employer_share": 0.0943,
+          "duplicates_consolidated": 0,
+          "deduplication": "exact normalized company/title/location/text",
+          "total_postings": 84,
+          "source_counts": {
+            "himalayas": 53
+          },
+          "observed_from": "2026-10-18T18:59:04.277015+00:00",
+          "observed_to": "2026-10-18T18:59:04.277015+00:00",
+          "unknown_locations": 0,
+          "observation_days": 1,
+          "trend_status": "Not enabled: comparable historical cohort coverage has not been established."
+        },
+        "entry_title_count": 0
+      }
+    }
+  },
+  "collection": {
+    "source": "himalayas",
+    "run_id": 3,
+    "pages_read": 20,
+    "status": "success",
+    "coverage": {
+      "page_limit_per_query": 5,
+      "bounded_sample": true,
+      "pages_read": 20,
+      "retrieved_records": 400,
+      "relevant_occurrences": 205,
+      "query_overlap_removed": 65,
+      "duration_seconds": 38.015
+    },
+    "records_received": 140,
+    "observations_inserted": 140
+  },
+  "after": {
+    "stored_source_ids": 142,
+    "roles": {
+      "data": {
+        "coverage": {
+          "posting_count": 74,
+          "source_record_count": 74,
+          "source_expiry_known": 74,
+          "source_expiry_unknown": 0,
+          "employer_count": 54,
+          "largest_employer_share": 0.0811,
+          "duplicates_consolidated": 0,
+          "deduplication": "exact normalized company/title/location/text",
+          "total_postings": 142,
+          "source_counts": {
+            "himalayas": 74
+          },
+          "observed_from": "2026-10-18T18:59:04.277015+00:00",
+          "observed_to": "2026-10-20T04:51:59.392485+00:00",
+          "unknown_locations": 0,
+          "observation_days": 2,
+          "trend_status": "Not enabled: comparable historical cohort coverage has not been established."
+        },
+        "entry_title_count": 1
+      },
+      "ml": {
+        "coverage": {
+          "posting_count": 68,
+          "source_record_count": 68,
+          "source_expiry_known": 68,
+          "source_expiry_unknown": 0,
+          "employer_count": 55,
+          "largest_employer_share": 0.0735,
+          "duplicates_consolidated": 0,
+          "deduplication": "exact normalized company/title/location/text",
+          "total_postings": 142,
+          "source_counts": {
+            "himalayas": 68
+          },
+          "observed_from": "2026-10-18T18:59:04.277015+00:00",
+          "observed_to": "2026-10-20T04:51:59.392485+00:00",
+          "unknown_locations": 0,
+          "observation_days": 2,
+          "trend_status": "Not enabled: comparable historical cohort coverage has not been established."
+        },
+        "entry_title_count": 0
+      }
+    }
+  },
+  "scope": "Explicit India restrictions, DE/AI/ML title cohort, remote-only Himalayas convenience sample. No market-wide or accuracy claim.",
+  "verification": {
+    "integrity": "ok",
+    "new_source_ids": 55,
+    "previous_ids_preserved": true,
+    "daily_cache_guard": {
+      "status": "cached",
+      "source": "himalayas",
+      "reason": "provider_daily_cache",
+      "fetched": false
+    },
+    "http_reports": [
+      {
+        "role": "all",
+        "served_count": 142
+      },
+      {
+        "role": "data",
+        "served_count": 74
+      },
+      {
+        "role": "ml",
+        "served_count": 68
+      }
+    ],
+    "explicit_india_evidence_on_all_served_records": true
+  },
+  "source_documentation": "https://github.com/Himalayas-App/remote-jobs-api"
+}
