@@ -7,7 +7,7 @@
 - Actual local India pilot: 30 unreviewed, zero human/synthetic reviewed, no structural issues detected. Fingerprint unchanged from initial preflight; no labels or source text modified. Accuracy remains null. Aggregate evidence is in `audit/india-review-readiness-2026-10-20.json`.
 - Live browser: progress 0/30 and first-five 0/5, no invented timing, quick guide expands, Next unreviewed opens/guides the current unfinished example. No real review was submitted. Guide inspected at normal narrow panel size and at desktop width (1280; content 1265); temporary viewport reset. Screenshot retained locally under ignored `work/review-pilot/first-five.jpg`.
 - Source screen: five candidates, zero adopted connectors, zero retained descriptions. See `audit/india-source-screen-2026-10-20.json`. Existing 142-ad India sample and its limitations remain unchanged.
-- Previous hosted CI/container evidence is for commit 70bc79e; current-release CI must be checked after push. Historical entries below retain the results and limitations at their original checkpoints.
+- Functional commit 2ff517e passed hosted Python 3.11–3.14 verification/package jobs and the Docker readiness/India demo smoke: https://github.com/visheshgupta0404/RoleRadar/actions/runs/39391945215 . Historical entries below retain the results and limitations at their original checkpoints.
 
 ## Passed locally
 

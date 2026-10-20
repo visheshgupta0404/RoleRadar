@@ -11,7 +11,7 @@ Updated 20 October 2026. Working local India-first MVP; not a validated ML produ
 - Real Waitress HTTP test accepts a 4,000-character draft note, rejects an oversized body and leaves the synthetic review unreviewed. The local research API cannot bind publicly through the CLI.
 - Dictionary/rules/classifier evaluation, provenance/overlap guards and a reproducible extractor benchmark; synthetic benchmarks remain blocked for real-model release review. Draft readiness checks and first-five human progress are available in the local annotation workspace.
 - Typed India warehouse, online backup and a successful 87-record restore drill. Optional DuckDB/serve checks are installed locally.
-- 75 Python tests, frontend calculation checks, lint/format and a release-check script. Prior release 70bc79e passed hosted Python 3.11–3.14 verification/package jobs and Docker readiness/India demo smoke; see https://github.com/visheshgupta0404/RoleRadar/actions/runs/39373564197 . Current-release CI must be checked after push.
+- 75 Python tests, frontend calculation checks, lint/format and a release-check script. Functional release 2ff517e passed hosted Python 3.11–3.14 verification/package jobs and Docker readiness/India demo smoke; see https://github.com/visheshgupta0404/RoleRadar/actions/runs/39391945215 .
 
 ## Data evidence
 
