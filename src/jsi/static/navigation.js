@@ -1,4 +1,5 @@
 'use strict';
+const navigationRoles=typeof module!=='undefined'?require('./role-tools.js'):RoleRadarRoleTools;
 
 // URL and session contracts, independent of DOM rendering and data fetching.
 const RoleRadarNavigation = {
@@ -16,7 +17,7 @@ const RoleRadarNavigation = {
       const value = JSON.parse(raw);
       if (!value || typeof value !== 'object') return defaults;
       return {
-        role: ['data', 'ml'].includes(value.role) ? value.role : defaults.role,
+        role: navigationRoles.catalog.some(role=>role.id===value.role) ? value.role : defaults.role,
         level: ['all', 'entry', 'senior', 'unspecified'].includes(value.level) ? value.level : defaults.level,
         known: Array.isArray(value.known)
           ? [...new Set(value.known.filter(id => typeof id === 'string' && /^[a-z][a-z0-9_]{0,49}$/.test(id)))].slice(0, 100)

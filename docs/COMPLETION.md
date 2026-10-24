@@ -2,6 +2,8 @@
 
 Updated 20 October 2026. This is a working India-first local MVP being hardened for a reviewed release. A single completion percentage would conceal important gaps.
 
+24 October update: the user expanded scope to 13 technical careers. Shared role queries/title rules, grouped UI choices, role-specific skill heuristics, API/session/export behavior and a lightweight coverage catalog are implemented and tested. Current snapshot: 443 stored records, 441 unexpired/unknown-expiry India source ads, 4,897 unvalidated candidate mentions in the current warehouse. These replace older data counts below. Human evaluation must cover each added role; a DE-only pilot cannot validate the platform. Broader role support is not evidence of scale, adoption or national coverage. See ROLE_EXPANSION.md.
+
 | Area | Implemented and verifiable | Remaining acceptance evidence |
 |---|---|---|
 | Product | Separate routes, categorized skills, source/work-arrangement evidence filters, readable evidence, personal flowchart, HTML/TXT and filtered CSV exports | Real user walkthroughs establishing whether this changes a useful learning decision |

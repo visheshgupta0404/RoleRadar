@@ -4,7 +4,6 @@ from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 import json
 from pathlib import Path
-import re
 import time
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
@@ -14,6 +13,7 @@ from .contracts import timestamp
 from .pipeline import ingest_rows
 from .storage import connect
 from .locking import exclusive
+from .roles import TERMS, QUERY, RELEVANT
 
 SOURCES = {
     "joa": {
@@ -46,9 +46,6 @@ SOURCES = {
         "geography": "Remote listings; eligibility varies",
     },
 }
-RELEVANT = re.compile(
-    r"\b(data\s+engineer(?:ing)?|(?:machine learning|ml|ai)\s+engineer(?:ing)?)\b", re.I
-)
 
 
 class _NoCredentialRedirect(HTTPRedirectHandler):
@@ -268,14 +265,14 @@ def _collect(database: Path, source: str, pages: int, fetcher) -> dict:
     if source not in SOURCES or not 1 <= pages <= 5:
         raise ValueError("unknown source or invalid page limit (1–5)")
     started = datetime.now(timezone.utc).isoformat(timespec="microseconds")
-    query = '"data engineer" OR "machine learning engineer" OR "ML engineer" OR "AI engineer"'
+    query = QUERY
     with connect(database) as db, db:
         run_id = db.execute(
             "INSERT INTO fetch_runs(source,started_at,status,query) VALUES(?,?,'running',?)",
             (
                 source,
                 started,
-                "India explicit; worldwide excluded; DE/ML/AI title cohort"
+                "India explicit; worldwide excluded; roles-1.0: " + ", ".join(TERMS)
                 if source == "himalayas"
                 else query
                 if source == "jobtech"
@@ -288,16 +285,7 @@ def _collect(database: Path, source: str, pages: int, fetcher) -> dict:
     try:
         requests = [(None, page) for page in range(pages if source == "jobtech" else 1)]
         if source == "himalayas":
-            requests = [
-                (term, page)
-                for term in (
-                    "data engineer",
-                    "machine learning engineer",
-                    "ML engineer",
-                    "AI engineer",
-                )
-                for page in range(pages)
-            ]
+            requests = [(term, page) for term in TERMS for page in range(pages)]
         completed_terms = set()
         for term, page in requests:
             if term is not None and term in completed_terms:

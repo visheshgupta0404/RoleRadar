@@ -2,11 +2,13 @@
 
 **India-first, evidence-backed job skill intelligence.** Discover recurring skills, inspect the original context, and compare a selected job cohort with your own skill list.
 
+**24 October role expansion:** 13 career groups now include frontend, backend, full stack, general software, mobile, QA, DevOps/SRE/cloud, cybersecurity, data analysis, data science and analytics engineering alongside DE/ML. Collection, reports, saved selections and exports use one shared catalog. Current store: **443 records; 441 unexpired/unknown-expiry India source ads**. Coverage varies sharply (analytics engineering: 4; frontend: 25); roles can overlap. See [role coverage and expansion boundaries](docs/ROLE_EXPANSION.md). This supersedes the historical DE/ML-only counts below.
+
 ## What works now
 
 - India-scoped public API collection from Himalayas (legacy JobTech/Remote OK adapters retained for later research), with bounded pagination/retries, source links and fetch-run status.
 - Validated canonical records, atomic SQLite migrations, version history, structured country/work-mode/expiry metadata, late-arrival handling and repeat-import safety.
-- Separate DE and AI/ML title cohorts, source/work-arrangement/location/seniority/language filters and exact-text consolidation. The job evidence page has source and work-arrangement dropdowns with a clear-filter action.
+- Thirteen title-based role cohorts, source/work-arrangement/location/seniority/language filters and exact-text consolidation. The job evidence page has source and work-arrangement dropdowns with a clear-filter action.
 - Original eight-skill baseline plus an expanded dictionary with conservative English requirement/negation rules.
 - Skill frequencies, co-occurrence, source evidence, self-reported profile comparison, readable reports and spreadsheet downloads.
 - Categorized skill selection (languages, SQL, libraries, data tools, databases, cloud and analytics), global search and removable selection chips. Job descriptions lead with up to five short source highlights and skill chips; the original text stays collapsed for deeper checks.
@@ -64,7 +66,7 @@ This opens the existing local data, not a fresh fetch. The review workspace is h
 .\scripts\refresh.ps1
 ```
 
-The India database is `data/roleradar-india.sqlite`. Default collection uses Himalayas with `country=IN` and `exclude_worldwide=true`; run at most once per day because the provider caches daily. The refresh script now allows five pages per role query (at most 20 requests); use `scripts/refresh.ps1 -Pages 2` for the earlier smaller bound. This is a single bounded refresh, not an installed recurring task. It records each source's outcome and returns nonzero if a source fails. Disappearance is never treated as confirmed expiry. The collector enforces the daily cache guard and prevents overlapping writes. Review [source decisions](docs/SOURCES.md) before adding data sources or changing how their text is used.
+The India database is `data/roleradar-india.sqlite`. Default collection uses Himalayas with `country=IN` and `exclude_worldwide=true`; run at most once per day because the provider caches daily. The refresh script now allows two pages per term across 25 search terms (at most 50 requests); use `scripts/refresh.ps1 -Pages 1` for a smaller run. This is a single bounded refresh, not an installed recurring task. It records each source's outcome and returns nonzero if a source fails. Disappearance is never treated as confirmed expiry. The collector enforces the daily cache guard and prevents overlapping writes. Review [source decisions](docs/SOURCES.md) before adding data sources or changing how their text is used.
 
 India collection on 18 October 2026: 87 relevant Himalayas records/groups: 31 DE and 56 AI/ML. All explicitly list India in source country restrictions; worldwide-only/unknown locations are excluded. This is remote-role coverage from one source, not a representative estimate of Indian hiring or fresher demand. The earlier 49-record overseas database is preserved separately and no longer served. English-likely is a heuristic, not a verified label. Counts change with filters and later collection.
 
@@ -76,11 +78,11 @@ The local India development pilot has 30 unreviewed drafts and no measured extra
 
 ## User experience
 
-1. Choose data engineering or AI/ML, then choose which experience-level titles to include.
+1. Choose a tech career, inspect its coverage, then choose which experience-level titles to include.
 2. Select the skills you already know, or leave them empty to see a starting point.
 3. Select **Build my report**. Open **See job evidence** on a suggestion, inspect the source descriptions, and download a readable report if useful.
 
-Suggestions put Python/SQL foundations first when present, then sort remaining skills by non-negated posting mentions. This is a transparent exploration rule, not a trained recommendation model. Profile selections stay in the browser tab's session storage and carry between pages and refreshes; edit the target in My skills to rebuild. Empty cohorts stay empty until the user explicitly broadens experience levels. The research annotation workspace is separate from the job-seeker flow.
+Suggestions put role-specific foundation heuristics first when present, then sort remaining skills by non-negated posting mentions. This is a transparent exploration rule, not a trained recommendation model. Profile selections stay in the browser tab's session storage and carry between pages and refreshes; edit the target in My skills to rebuild. Empty cohorts stay empty until the user explicitly broadens experience levels. The research annotation workspace is separate from the job-seeker flow.
 
 ### Downloads for everyday use
 

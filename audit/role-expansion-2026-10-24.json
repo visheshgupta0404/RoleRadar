@@ -1,0 +1,213 @@
+{
+  "generated_at": "2026-10-24T10:36:24.433678+00:00",
+  "role_catalog_version": "roles-1.0",
+  "role_count": 13,
+  "bounded_search_terms": 25,
+  "stored_records_before": 186,
+  "stored_records_after": 443,
+  "new_source_ids": 257,
+  "identities_removed": 0,
+  "collection": {
+    "page_limit_per_query": 1,
+    "bounded_sample": true,
+    "pages_read": 25,
+    "retrieved_records": 500,
+    "relevant_occurrences": 382,
+    "query_overlap_removed": 66,
+    "duration_seconds": 110.864
+  },
+  "coverage": [
+    {
+      "id": "data",
+      "label": "Data engineering",
+      "group": "Data & AI",
+      "foundations": [
+        "python",
+        "sql"
+      ],
+      "source_record_count": 105
+    },
+    {
+      "id": "ml",
+      "label": "AI / ML engineering",
+      "group": "Data & AI",
+      "foundations": [
+        "python"
+      ],
+      "source_record_count": 85
+    },
+    {
+      "id": "analyst",
+      "label": "Data analysis / BI",
+      "group": "Data & AI",
+      "foundations": [
+        "sql",
+        "excel"
+      ],
+      "source_record_count": 16
+    },
+    {
+      "id": "scientist",
+      "label": "Data science",
+      "group": "Data & AI",
+      "foundations": [
+        "python",
+        "sql"
+      ],
+      "source_record_count": 23
+    },
+    {
+      "id": "analytics",
+      "label": "Analytics engineering",
+      "group": "Data & AI",
+      "foundations": [
+        "sql",
+        "dbt"
+      ],
+      "source_record_count": 4
+    },
+    {
+      "id": "backend",
+      "label": "Backend development",
+      "group": "Software development",
+      "foundations": [],
+      "source_record_count": 19
+    },
+    {
+      "id": "frontend",
+      "label": "Frontend development",
+      "group": "Software development",
+      "foundations": [
+        "html",
+        "css",
+        "javascript"
+      ],
+      "source_record_count": 25
+    },
+    {
+      "id": "fullstack",
+      "label": "Full stack development",
+      "group": "Software development",
+      "foundations": [
+        "html",
+        "css",
+        "javascript"
+      ],
+      "source_record_count": 22
+    },
+    {
+      "id": "software",
+      "label": "Software engineering (general)",
+      "group": "Software development",
+      "foundations": [],
+      "source_record_count": 41
+    },
+    {
+      "id": "devops",
+      "label": "DevOps / SRE / cloud",
+      "group": "Infrastructure & quality",
+      "foundations": [
+        "linux",
+        "git"
+      ],
+      "source_record_count": 43
+    },
+    {
+      "id": "qa",
+      "label": "QA / test automation",
+      "group": "Infrastructure & quality",
+      "foundations": [],
+      "source_record_count": 24
+    },
+    {
+      "id": "mobile",
+      "label": "Mobile development",
+      "group": "Software development",
+      "foundations": [],
+      "source_record_count": 36
+    },
+    {
+      "id": "security",
+      "label": "Cybersecurity",
+      "group": "Infrastructure & quality",
+      "foundations": [
+        "linux"
+      ],
+      "source_record_count": 24
+    }
+  ],
+  "quality": {
+    "market": "india",
+    "generated_at": "2026-10-24T10:36:25.192946+00:00",
+    "scope": "collected India source records; expiry is not verified hiring status",
+    "source_records": 443,
+    "not_known_expired_records": 441,
+    "expired_records_excluded": 2,
+    "exact_text_groups": 441,
+    "source_counts": {
+      "himalayas": 397,
+      "joa": 44
+    },
+    "records_with_expiry": 400,
+    "records_with_structured_country": 441,
+    "records_with_original_link": 441,
+    "stale_records": 125,
+    "employer_count": 266,
+    "unknown_employer_groups": 0,
+    "largest_employer_share": 0.0522,
+    "warnings": [
+      "some_source_expiry_dates_unknown",
+      "some_observations_older_than_48_hours"
+    ],
+    "ml_validation": "human_evaluation_pending",
+    "representativeness": "not_established"
+  },
+  "restore_and_warehouse": {
+    "generated_at": "2026-10-24T10:29:34.362970+00:00",
+    "schema_version": 4,
+    "history_preserved": true,
+    "restore_report_equal": true,
+    "health": {
+      "status": "ready",
+      "postings": 443,
+      "unexpired_or_unknown_expiry": 441,
+      "latest_observation": "2026-10-24T10:24:49.416903+00:00",
+      "age_hours": 0.1,
+      "stale": false,
+      "unfinished_runs": 0,
+      "latest_fetch": {
+        "status": "success",
+        "finished_at": "2026-10-24T10:26:40.292074+00:00",
+        "error_type": null
+      }
+    },
+    "latest_source_records": 443,
+    "sources": {
+      "himalayas": 399,
+      "joa": 44
+    },
+    "warehouse": {
+      "schema_version": 2,
+      "generated_at": "2026-10-24T10:29:22.266531+00:00",
+      "postings": 443,
+      "skill_mentions": 4897,
+      "extractor": "rules-0.5",
+      "scope": "latest source postings; not deduplicated; rule labels unvalidated"
+    },
+    "all_warehouse_evidence_spans_verified": true,
+    "report_bytes": {
+      "full": 6247498,
+      "product": 3459771
+    },
+    "scope": "local software/data recovery evidence; no human labels or ML accuracy"
+  },
+  "annotation": {
+    "dataset_sha256": "3968ae7624313ea00673c805bd63aba7441e640800d938922a30621f440e8531",
+    "human_reviewed": 0,
+    "unreviewed": 30,
+    "accuracy": null,
+    "automatic_model_activation": false
+  },
+  "joa_records_consumed_for_expansion": 0,
+  "scope": "Local technical verification; title heuristics and candidate extraction are not human-validated. Cohorts overlap; no national representativeness, adoption or hosted capacity claim."
+}

@@ -1,5 +1,10 @@
 # Project contract and staged delivery
 
+## Tech-career scope expansion — 24 October 2026
+
+The user explicitly expanded the audience beyond data science and ML. The implemented first step covers 13 technical role cohorts in India through one shared catalog, role-specific foundation heuristics and expanded skill extraction. One bounded Himalayas run added 257 new source IDs; 443 stored records yield 441 unexpired/unknown-expiry India source ads. Role cohorts can overlap and remain title heuristics. Human evaluation is still deferred and must eventually cover the new roles, not reuse a DE-only pilot as universal gold. See ROLE_EXPANSION.md for exact scope, counts and collection bounds. Hosting, adoption and accuracy are not claimed.
+
+
 ## Technical completion checkpoint — 20 October 2026
 
 Human review is deferred at the user's request; the 30-record development draft is unchanged. Technical work adds schema v4 private JOA resume checkpoints with transactional progress, source/work-arrangement dropdowns and URL-aware filtered CSV exports, a smaller product API view, and serving-only content/version evidence caching after cohort selection. The default full API view and uncached evaluation behavior remain available. Environment files are excluded from Docker build context. A repeatable local restore/warehouse drill verifies all 186 current records and 2,452 rule mentions without changing posting history or labels. RELEASE_STATUS.md and COMPLETION.md distinguish these checks from human evaluation and public hosting, which remain pending.

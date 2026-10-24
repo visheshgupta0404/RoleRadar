@@ -7,7 +7,7 @@ The original eight-skill baseline remains unchanged for fair comparison.
 import re
 from .baseline import ALIASES
 
-VERSION = "rules-0.4"
+VERSION = "rules-0.5"
 TAXONOMY = {
     **ALIASES,
     "kubernetes": ["Kubernetes", "K8s"],
@@ -53,17 +53,51 @@ TAXONOMY = {
     "c": ["C"],
     "cpp": ["C++"],
     "csharp": ["C#"],
+    "html": ["HTML", "HTML5"],
+    "css": ["CSS", "CSS3"],
+    "react": ["React", "React.js", "ReactJS"],
+    "vue": ["Vue.js", "VueJS"],
+    "angular": ["Angular"],
+    "nextjs": ["Next.js", "NextJS"],
+    "nodejs": ["Node.js", "NodeJS"],
+    "express": ["Express.js", "ExpressJS"],
+    "django": ["Django"],
+    "flask": ["Flask"],
+    "spring": ["Spring Boot"],
+    "golang": ["Golang"],
+    "rust": ["Rust"],
+    "ruby": ["Ruby"],
+    "php": ["PHP"],
+    "kotlin": ["Kotlin"],
+    "swift": ["Swift"],
+    "dart": ["Dart"],
+    "flutter": ["Flutter"],
+    "react_native": ["React Native"],
+    "selenium": ["Selenium"],
+    "playwright": ["Playwright"],
+    "cypress": ["Cypress"],
+    "pytest": ["pytest"],
+    "jest": ["Jest"],
+    "excel": ["Microsoft Excel", "Excel"],
+    "prometheus": ["Prometheus"],
+    "grafana": ["Grafana"],
+    "ansible": ["Ansible"],
+    "owasp": ["OWASP"],
+    "siem": ["SIEM"],
 }
 
 # Product-facing groups are explicit: SQL is a language, PostgreSQL a database.
 SKILL_GROUPS = {
-    "Programming languages": "python java scala javascript typescript bash c cpp csharp",
+    "Programming languages": "python java scala javascript typescript bash c cpp csharp golang rust ruby php kotlin swift dart",
     "Query languages": "sql",
-    "Libraries & frameworks": "pandas numpy pytorch tensorflow scikit_learn fastapi",
+    "Libraries & frameworks": "pandas numpy pytorch tensorflow scikit_learn fastapi react vue angular nextjs nodejs express django flask spring flutter react_native",
+    "Web fundamentals": "html css",
+    "Testing & quality": "selenium playwright cypress pytest jest",
     "Data engineering": "apache_spark airflow dbt kafka hadoop flink iceberg delta_lake dagster prefect fivetran airbyte etl",
     "Databases & storage": "postgresql snowflake redshift bigquery mysql mongodb redis elastic",
-    "Cloud & DevOps": "aws azure gcp docker kubernetes terraform git linux ci_cd",
-    "Analytics & ML tools": "databricks mlflow power_bi tableau looker",
+    "Cloud & DevOps": "aws azure gcp docker kubernetes terraform git linux ci_cd prometheus grafana ansible",
+    "Security tools & standards": "owasp siem",
+    "Analytics & ML tools": "databricks mlflow power_bi tableau looker excel",
 }
 SKILL_CATEGORY = {
     skill: category
@@ -143,6 +177,8 @@ def extract_candidate(text: str, language: str = "en-likely") -> list[dict]:
                 + r")(?![\w+#]|:[\\/])"
             )
         flags = 0 if skill == "c" else re.I
+        if skill == "react":
+            pattern += r"(?!\s+Native\b)"
         for match in re.finditer(pattern, text, flags):
             requirement, negated = (
                 classify(text, match.start(), match.end())

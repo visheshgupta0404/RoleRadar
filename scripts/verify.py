@@ -60,6 +60,7 @@ def main():
         ("product_js_syntax", [node, "--check", "src/jsi/static/app.js"]),
         ("job_summary_js_syntax", [node, "--check", "src/jsi/static/job-summary.js"]),
         ("navigation_js_syntax", [node, "--check", "src/jsi/static/navigation.js"]),
+        ("role_tools_js_syntax", [node, "--check", "src/jsi/static/role-tools.js"]),
         ("exports_js_syntax", [node, "--check", "src/jsi/static/exports.js"]),
         ("flow_js_syntax", [node, "--check", "src/jsi/static/flow.js"]),
         ("annotation_js_syntax", [node, "--check", "src/jsi/static/annotation.js"]),
@@ -113,7 +114,8 @@ def main():
             if (
                 path.is_file()
                 and "__pycache__" not in path.parts
-                and path.suffix in (".py", ".js", ".cjs", ".html", ".css", ".ps1")
+                and path.suffix
+                in (".py", ".js", ".cjs", ".html", ".css", ".ps1", ".json")
             ):
                 digest.update(str(path.relative_to(root)).replace("\\", "/").encode())
                 digest.update(path.read_bytes())

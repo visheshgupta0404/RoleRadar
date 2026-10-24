@@ -15,7 +15,8 @@ from .operations import backup
 from .pipeline import ingest_rows
 from .storage import connect
 
-QUERY = '"data engineer" OR "data engineering" OR "machine learning engineer" OR "ML engineer" OR "AI engineer"'
+from .roles import QUERY
+
 POLICY_HASH = hashlib.sha256(
     (QUERY + "|IN|description|high|published-country-description|v1").encode()
 ).hexdigest()

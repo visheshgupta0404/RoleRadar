@@ -1,5 +1,7 @@
 """Release invariants: migrations, expiry, country evidence and process safety."""
 
+from src.jsi.roles import TERMS
+
 from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -190,8 +192,8 @@ class ReleaseTests(unittest.TestCase):
             second = collect(self.db, fetcher=fetcher)
         self.assertEqual(first["status"], "success")
         self.assertEqual(second["status"], "cached")
-        self.assertEqual(fetcher.call_count, 4)
-        self.assertEqual(first["coverage"]["pages_read"], 4)
+        self.assertEqual(fetcher.call_count, len(TERMS))
+        self.assertEqual(first["coverage"]["pages_read"], len(TERMS))
         with connect(self.db) as db:
             db.execute(
                 "UPDATE fetch_runs SET finished_at=?",

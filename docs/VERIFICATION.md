@@ -1,5 +1,13 @@
 # Verification — 18 October 2026
 
+## Tech-role expansion — 24 October 2026
+
+- 101 Python tests and frontend/lint/format/syntax/synthetic benchmark checks pass. Added regression coverage for all 13 roles, unrelated/industrial/security-guard title exclusions, new-role India restrictions, API/catalog parity, exact new skill spans, React versus React Native, role-specific ordering and role names in links, session storage, flowcharts and exports. The original eight-skill baseline is unchanged; candidate rules are now version 0.5.
+- A backed-up, 25-request Himalayas collection returned 500 appearances, retained 316 source IDs after scope checks, consolidated 66 query repeats and added 257 new IDs. Current store: 443 records; 441 unexpired/unknown-expiry India source ads. Source totals before expiry: 399 Himalayas, 44 JOA. Role counts overlap and are not national demand estimates. No JOA allowance was used.
+- A separate restore/Parquet/DuckDB drill verified all 443 records, unchanged history, equal restored report and 4,897 exact rule-evidence spans. Aggregate results are in audit/role-expansion-2026-10-24.json; job descriptions and database files remain ignored.
+- Browser: grouped selector exposes 13 choices and selected-role coverage; frontend report contains 25 ads. With JavaScript selected only for verification, suggestions were HTML, CSS and TypeScript, and the HTML branch opened 16 matching ads. The downloaded HTML report retains Frontend development, sample size and correct role foundations. Original zero-skill/data target restored. Desktop 1365/1350 and mobile 390/375 viewport/content widths show no horizontal overflow; viewport override reset. Local screenshot is ignored under work/role-expansion-20261024/.
+- Human pilot remains 30 unreviewed, zero human labels, fingerprint 3968ae7624313ea00673c805bd63aba7441e640800d938922a30621f440e8531. No model activation, new accuracy claims, hosting or recurring collection. Hosted CI is checked against the pushed expansion commit.
+
 ## Technical hardening — 20 October 2026
 
 - 94 Python tests, frontend calculations, lint/format, JavaScript syntax and the synthetic benchmark pass with zero skips. New tests cover private resume cursors, exhausted/no-checkpoint behavior, policy mismatch, posting/checkpoint rollback, explicit transaction ownership, full/product response equivalence, work-mode/source filtering before counts, excluded-cohort extraction avoidance and immutable content/version serving-cache reuse. No real API quota was used for these tests.

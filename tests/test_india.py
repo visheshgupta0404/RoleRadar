@@ -11,6 +11,7 @@ from src.jsi.geography import is_india_location
 from src.jsi.pipeline import ingest_rows, report
 from src.jsi.product import dashboard
 from src.jsi.web import dispatch
+from src.jsi.roles import TERMS
 
 OBSERVED = "2026-10-18T12:00:00+00:00"
 
@@ -113,7 +114,7 @@ class IndiaTests(unittest.TestCase):
             with patch("src.jsi.connectors.time.sleep"):
                 result = collect(db, "himalayas", 2, fetch)
             self.assertEqual(result["records_received"], 1)
-            self.assertEqual(len(urls), 4)
+            self.assertEqual(len(urls), len(TERMS))
             self.assertTrue(
                 all("country=IN" in u and "exclude_worldwide=true" in u for u in urls)
             )

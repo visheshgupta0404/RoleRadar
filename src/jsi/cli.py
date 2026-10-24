@@ -11,6 +11,7 @@ from .pipeline import ingest, report
 from .evaluation import evaluate, prepare, read_dataset, write_draft
 from .connectors import collect
 from .dedup import candidates
+from .roles import PROFILES
 
 
 def main() -> int:
@@ -29,7 +30,7 @@ def main() -> int:
     )
     annotation.add_argument("--output", type=Path, required=True)
     annotation.add_argument("--limit", type=int, default=30)
-    annotation.add_argument("--role", choices=("all", "data", "ml"), default="all")
+    annotation.add_argument("--role", choices=("all", *PROFILES), default="all")
     annotation.add_argument(
         "--language", choices=("all", "en-likely", "other-or-unknown"), default="all"
     )

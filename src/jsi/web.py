@@ -13,7 +13,7 @@ import time
 import uuid
 from urllib.parse import parse_qs, urlsplit
 from .pipeline import ingest
-from .product import dashboard
+from .product import dashboard, catalog_metadata
 from .operations import health
 from .annotation import AnnotationStore, ConflictError
 from .extraction import TAXONOMY
@@ -21,6 +21,7 @@ from .quality import quality
 from .review import readiness
 from .locking import BusyError
 from . import __version__
+from .roles import public_catalog
 
 MAX_ANNOTATION_BODY = 100_000
 
@@ -34,6 +35,7 @@ FILES = {
     "/about": ("index.html", "text/html"),
     "/app.js": ("app.js", "text/javascript"),
     "/navigation.js": ("navigation.js", "text/javascript"),
+    "/role-tools.js": ("role-tools.js", "text/javascript"),
     "/exports.js": ("exports.js", "text/javascript"),
     "/flow.js": ("flow.js", "text/javascript"),
     "/flow.css": ("flow.css", "text/css"),
@@ -57,6 +59,12 @@ HEADERS = [
 
 
 def dispatch(database: Path, path: str, query: str):
+    if path == "/roles.js":
+        return (
+            200,
+            ("const RoleRadarRoles=" + json.dumps(public_catalog()) + ";").encode(),
+            "text/javascript",
+        )
     if path == "/api/live":
         return (
             200,
@@ -65,6 +73,15 @@ def dispatch(database: Path, path: str, query: str):
             ).encode(),
             "application/json",
         )
+    if path == "/api/catalog":
+        try:
+            return (
+                200,
+                json.dumps(catalog_metadata(database)).encode(),
+                "application/json",
+            )
+        except (ValueError, sqlite3.Error, OSError):
+            return 503, b'{"error":"catalog_unavailable"}', "application/json"
     if path == "/api/quality":
         try:
             return 200, json.dumps(quality(database)).encode(), "application/json"

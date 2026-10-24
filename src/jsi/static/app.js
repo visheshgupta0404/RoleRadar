@@ -2,8 +2,11 @@
 const el=id=>document.getElementById(id);
 const make=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const known=new Set();
-let catalog=[],state=null,selected=null,pageSize=3,category="Programming languages",busy=false;
-const roleName=role=>role==='data'?'Data engineering':'AI / ML engineering';
+let catalog=[],state=null,selected=null,pageSize=3,category="Programming languages",busy=false,roleCoverage=[];
+const roleName=role=>RoleRadarRoleTools.name(role);
+el('role-range').textContent=`${RoleRadarRoleTools.catalog.length} tech career paths · India only`;
+function showRoleCoverage(){const role=roleCoverage.find(r=>r.id===el('role').value);el('role-coverage').textContent=role?`${role.source_record_count} India source ads in the local sample. ${role.source_record_count===0?'No evidence for this role yet; reports will stay empty.':role.source_record_count<30?'Small sample; use it to explore, not to judge the market.':'Title matches are estimates; verify original descriptions.'}`:'Coverage has not loaded yet.';}
+for(const group of [...new Set(RoleRadarRoleTools.catalog.map(r=>r.group))]){const section=document.createElement('optgroup');section.label=group;for(const role of RoleRadarRoleTools.catalog.filter(r=>r.group===group)){const option=make('option',role.label);option.value=role.id;section.append(option);}el('role').append(section);}
 const levelName=level=>({all:'all experience levels, including senior roles',entry:'junior / entry titles only',senior:'senior / lead titles only',unspecified:'titles without an experience level'})[level];
 const skillName=id=>catalog.find(s=>s.id===id)?.label||id;
 const date=value=>value?new Date(value).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'Not provided';
@@ -48,7 +51,7 @@ function selectEvidence(skill){
   navigate(RoleRadarNavigation.url('/jobs',el('role').value,el('level').value,skill));
 }
 function renderRecommendations(){
-  const skills=RoleRadarInsights.countSkills(state.postings),remaining=RoleRadarInsights.nextSkills(skills,known);
+  const skills=RoleRadarInsights.countSkills(state.postings),remaining=RoleRadarInsights.nextSkills(skills,known,state.filters.role);
   el('known-count').textContent=known.size;el('skill-count').textContent=remaining.length;
   el('gaps').replaceChildren();el('next-title').textContent='Your skill learning map';
   el('learning-flow').innerHTML=RoleRadarFlow.html(RoleRadarFlow.model(state,catalog,known,remaining),true);
@@ -56,7 +59,7 @@ function renderRecommendations(){
   if(!remaining.length){el('gaps').append(make('p',"You've selected every skill found in this sample. That doesn't prove job readiness. Read the descriptions to check depth and experience.",'muted'));return;}
   remaining.slice(0,3).forEach((s,i)=>{
     const card=make('article',undefined,'recommendation');card.append(make('span',`0${i+1}`,'recommendation-number'),make('h3',skillName(s.skill)),make('p',`Mentioned in ${s.posting_count} of ${state.postings.length} job ads`,'evidence-stat'));
-    const foundation=['python','sql'].includes(s.skill);
+    const foundation=RoleRadarRoleTools.get(state.filters.role).foundations.includes(s.skill);
     card.append(make('p',foundation?'Foundation skill':'Recurring in this sample','muted'));
     const button=make('button','See job evidence →','secondary');button.type='button';button.addEventListener('click',()=>selectEvidence(s.skill));card.append(button);
     const task=make('details');task.append(make('summary','One way to practise'),make('p',exercises[s.skill]||`Build a small working example with ${skillName(s.skill)} and explain when you'd use it. Use the job evidence to decide how much depth you need.`,'muted'));card.append(task);el('gaps').append(card);
@@ -156,8 +159,8 @@ function build(){
 }
 function download(name,text,mime){const url=URL.createObjectURL(new Blob([text],{type:mime})),a=make('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function saveReport(){
-  if(!state)return;const skills=RoleRadarInsights.countSkills(state.postings),next=RoleRadarInsights.nextSkills(skills,known);
-  const lines=['ROLERADAR — YOUR SKILL REPORT',`${roleName(state.filters.role)} | India | ${levelName(state.filters.level)}`,`Generated: ${date(new Date().toISOString())}`,`Job ads analyzed: ${state.postings.length}`,'',`Skills you selected: ${known.size?[...known].map(skillName).join(', '):'None — starting from scratch'}`,'','SKILLS TO INVESTIGATE',...next.slice(0,3).map((s,i)=>`${i+1}. ${skillName(s.skill)} — mentioned in ${s.posting_count} of ${state.postings.length} job ads.`),'','WHY THESE SKILLS?','Python and SQL foundations come first when present, then other skills are sorted by mentions. Negated mentions are excluded. Mentions are not proof of requirements.','','ORIGINAL JOB ADS',...state.postings.flatMap(p=>[`${p.title} — ${p.company}`,...p.cluster_members.map(m=>m.url)]),'','DATA SOURCES',...state.source_attribution.map(source=>`${source.credit||source.name}: ${source.attribution}`),'','LIMITS','Limited source sample of explicit India postings; not all Indian jobs.','Your selected skills are self-reported. This report does not measure job readiness.','Automatic extraction is not yet human-validated. Check original descriptions before deciding.'];
+  if(!state)return;const skills=RoleRadarInsights.countSkills(state.postings),next=RoleRadarInsights.nextSkills(skills,known,state.filters.role);
+  const lines=['ROLERADAR — YOUR SKILL REPORT',`${roleName(state.filters.role)} | India | ${levelName(state.filters.level)}`,`Generated: ${date(new Date().toISOString())}`,`Job ads analyzed: ${state.postings.length}`,'',`Skills you selected: ${known.size?[...known].map(skillName).join(', '):'None — starting from scratch'}`,'','SKILLS TO INVESTIGATE',...next.slice(0,3).map((s,i)=>`${i+1}. ${skillName(s.skill)} — mentioned in ${s.posting_count} of ${state.postings.length} job ads.`),'','WHY THESE SKILLS?','Role-specific foundation heuristics come first when present, then other skills are sorted by mentions. Negated mentions are excluded. Mentions are not proof of requirements.','','ORIGINAL JOB ADS',...state.postings.flatMap(p=>[`${p.title} — ${p.company}`,...p.cluster_members.map(m=>m.url)]),'','DATA SOURCES',...state.source_attribution.map(source=>`${source.credit||source.name}: ${source.attribution}`),'','LIMITS','Limited source sample of explicit India postings; not all Indian jobs.','Your selected skills are self-reported. This report does not measure job readiness.','Automatic extraction is not yet human-validated. Check original descriptions before deciding.'];
   if(!state.postings.length)lines.push('No ads matched: no learning priorities inferred.');
   download('RoleRadar-India-skill-report.txt',lines.join('\n'),'text/plain;charset=utf-8');
 }
@@ -208,11 +211,12 @@ async function navigate(destination,{push=true,focus=true}={}){
   setBusy(true);
   try{
     if(route.path==='/profile'){
-      if(!catalog.length){
-        const sample=await requestReport('all','all');
+      if(!catalog.length||!roleCoverage.length){
+        const response=await fetch('/api/catalog');if(!response.ok)throw new Error('Catalog unavailable');const sample=await response.json();if(sample.market!=='india')throw new Error('Incorrect market');
         if(revision!==routeRevision)return;
         catalog=sample.taxonomy;
-        el('mode').textContent=sample.mode==='synthetic'?'EXAMPLE ONLY · Fictional job ads.':`${sample.coverage.posting_count} collected India job ads available · Check work arrangements in each listing.`;
+        roleCoverage=sample.roles;
+        el('mode').textContent=sample.mode==='synthetic'?'EXAMPLE ONLY · Fictional job ads.':`${sample.source_record_count} collected India source ads · Coverage varies by role.`;
       }else el('mode').textContent='Set your target and skills, then build your report.';
     }else{
       const role=el('role').value,level=el('level').value;
@@ -225,6 +229,7 @@ async function navigate(destination,{push=true,focus=true}={}){
       pageSize=3;
       applyReport();
     }
+    showRoleCoverage();
     for(const id of known)if(!catalog.some(skill=>skill.id===id))known.delete(id);
     showPage(route.path,focus);
   }catch{
@@ -237,7 +242,7 @@ el('learning-flow').addEventListener('click',event=>{const button=event.target.c
 el('refresh').addEventListener('click',build);
 el('profile-search').addEventListener('input',profile);
 el('clear-skills').addEventListener('click',()=>{known.clear();profile();updateProfile();});
-for(const id of ['role','level'])el(id).addEventListener('change',()=>{persistPreferences();navigationLinks(location.pathname);});
+for(const id of ['role','level'])el(id).addEventListener('change',()=>{showRoleCoverage();persistPreferences();navigationLinks(location.pathname);});
 el('broaden').addEventListener('click',()=>{el('level').value='all';build();});
 el('clear-evidence').addEventListener('click',()=>navigate(RoleRadarNavigation.url('/jobs',el('role').value,el('level').value,null,el('job-source').value,el('job-work-mode').value)));
 for(const id of ['job-source','job-work-mode'])el(id).addEventListener('change',()=>navigate(RoleRadarNavigation.url('/jobs',el('role').value,el('level').value,selected,el('job-source').value,el('job-work-mode').value)));
@@ -256,7 +261,7 @@ el('export-jobs').addEventListener('click',()=>{
 });
 el('export-report').addEventListener('click',async()=>{
   if(!state)return;
-  const priorities=RoleRadarInsights.nextSkills(RoleRadarInsights.countSkills(state.postings),known);
+  const priorities=RoleRadarInsights.nextSkills(RoleRadarInsights.countSkills(state.postings),known,state.filters.role);
   const report=state,profileSkills=new Set(known),reportCatalog=catalog;
   try{
     el('export-report').disabled=true;

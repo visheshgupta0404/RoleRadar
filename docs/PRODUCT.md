@@ -1,5 +1,10 @@
 # RoleRadar: audience, user experience, and value
 
+## Current audience expansion — 24 October 2026
+
+The launch audience now includes Indian candidates exploring 13 technical careers across software development, data/AI, infrastructure, quality and security. Grouped role selection shows actual source-ad coverage; report names, skill heuristics and exports follow the selected role. Counts and limitations are documented in ROLE_EXPANSION.md. The older data-only audience table and initial increments below are historical context, not the current scope. This remains career exploration, not candidate screening or evidence of user adoption.
+
+
 Status: local early product implemented on 18 October 2026: role-title/location filters, mention frequencies, evidence, in-memory profile comparison, and report export. The demo uses eight fictional postings. Demand, real-corpus performance, requirement classification, deduplication, co-occurrence, trends and production hosting remain unvalidated or unimplemented. Future-tense sections describe target behavior; README records current status.
 
 ## Current product increment — 18 October 2026

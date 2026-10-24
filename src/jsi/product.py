@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from functools import lru_cache
 from itertools import combinations
 from pathlib import Path
-import re
+from .roles import PROFILES, matches, public_catalog, VERSION as ROLE_VERSION
 from .baseline import ALIASES, extract
 from .connectors import SOURCES
 from .dedup import cluster, canonical
@@ -22,10 +22,44 @@ from .pipeline import report
 from .storage import connect
 from .geography import india_evidence
 
-ROLES = {
-    "data": r"\bdata\s+engineer(?:ing)?\b",
-    "ml": r"\b(?:machine learning|ml|ai)\s+engineer(?:ing)?\b",
-}
+ROLES = {key: profile["pattern"] for key, profile in PROFILES.items()}
+
+
+def skill_catalog(extractor="rules"):
+    taxonomy = TAXONOMY if extractor == "rules" else ALIASES
+    return [
+        {
+            "id": skill,
+            "label": aliases[0],
+            "aliases": aliases,
+            "category": SKILL_CATEGORY[skill],
+        }
+        for category in SKILL_GROUPS
+        for skill, aliases in taxonomy.items()
+        if SKILL_CATEGORY[skill] == category
+    ]
+
+
+def catalog_metadata(database: Path) -> dict:
+    """Lightweight India-scoped setup data; no descriptions or extraction needed."""
+    snapshot = report(database, include_expired=False, include_mentions=False)
+    postings = [p for p in snapshot["postings"] if india_evidence(p)]
+    roles = public_catalog()
+    for role in roles:
+        role["source_record_count"] = sum(
+            matches(p["title"], role["id"]) for p in postings
+        )
+    return {
+        "market": "india",
+        "role_catalog_version": ROLE_VERSION,
+        "roles": roles,
+        "taxonomy": skill_catalog(),
+        "source_record_count": len(postings),
+        "mode": "synthetic"
+        if postings and all(p["source"] == "synthetic" for p in postings)
+        else "supplied",
+        "count_scope": "Unexpired/unknown-expiry source ads; title-based overlapping cohorts, before exact-text grouping; not national demand",
+    }
 
 
 @lru_cache(maxsize=256)
@@ -87,7 +121,7 @@ def dashboard(
     selected_records = [
         p
         for p in all_postings
-        if (role == "all" or re.search(ROLES[role], p["title"], re.I))
+        if (role == "all" or matches(p["title"], role))
         and (location == "all" or p["location"] == location)
         and (source == "all" or p["source"] == source)
         and (work_mode == "all" or p["work_mode"] == work_mode)
@@ -162,7 +196,6 @@ def dashboard(
         days = db.execute(
             "SELECT COUNT(DISTINCT substr(observed_at,1,10)) FROM posting_versions"
         ).fetchone()[0]
-    taxonomy = TAXONOMY if extractor == "rules" else ALIASES
     remote_only = bool(selected_records) and all(
         p["work_mode"] == "remote" for p in selected_records
     )
@@ -173,6 +206,12 @@ def dashboard(
     )
     return {
         "product": "RoleRadar",
+        "role_catalog_version": ROLE_VERSION,
+        "role_catalog": public_catalog(),
+        "role_profile": next(
+            (p for p in public_catalog() if p["id"] == role),
+            {"id": "all", "label": "All supported roles", "foundations": []},
+        ),
         "market": market,
         "market_scope": "India: explicit country metadata required"
         if market == "india"
@@ -225,17 +264,7 @@ def dashboard(
             "available_locations": sorted({p["location"] for p in all_postings}),
             "available_sources": sorted({p["source"] for p in all_postings}),
         },
-        "taxonomy": [
-            {
-                "id": skill,
-                "label": aliases[0],
-                "aliases": aliases,
-                "category": SKILL_CATEGORY[skill],
-            }
-            for category in SKILL_GROUPS
-            for skill, aliases in taxonomy.items()
-            if SKILL_CATEGORY[skill] == category
-        ],
+        "taxonomy": skill_catalog(extractor),
         "skills": [
             {
                 "skill": skill,
@@ -262,6 +291,7 @@ def dashboard(
             + " Limited source sample, not representative of Indian hiring or fresher demand. Country listing does not guarantee individual eligibility.",
             "Exact text consolidation is an estimate, not proof of unique vacancies; fuzzy candidates are never auto-merged.",
             "Role and seniority matching use titles; location labels do not establish eligibility.",
+            "Role cohorts can overlap. Do not sum role counts as unique vacancies; the expanded role and skill dictionaries are not human-validated.",
             "English-likely is a heuristic, not a verified language label. English rules abstain on other languages.",
             "Rule-derived requirement labels are not human-verified. Inspect context before choosing a learning priority.",
             "The dictionary is limited; missing skills and extraction errors remain possible.",

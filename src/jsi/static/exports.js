@@ -1,10 +1,11 @@
 'use strict';
+const exportRoles=typeof module!=='undefined'?require('./role-tools.js'):RoleRadarRoleTools;
 
 const reportFlow = typeof module !== 'undefined' ? require('./flow.js') : RoleRadarFlow;
 
 // Human-facing exports use explicit columns and preserve the cohort denominator.
 const RoleRadarExports = {
-  role(value) { return ({data: 'Data engineering', ml: 'AI / ML engineering'})[value] || 'All roles'; },
+  role(value) { return exportRoles.name(value); },
   level(value) { return ({all: 'All experience levels (includes senior)', entry: 'Junior / entry titles', senior: 'Senior / lead titles', unspecified: 'Not specified in title'})[value] || value; },
   htmlReport(report, catalog, known, priorities, flowStyles = '') {
     const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -19,7 +20,7 @@ const RoleRadarExports = {
     const date = value => value ? escape(new Date(value).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})) : 'Not provided';
     const cards = priorities.slice(0,3).map((item,index) => {
       const examples = report.postings.filter(posting => posting.visible_mentions.some(m=>m.skill===item.skill&&!m.negated)).slice(0,2);
-      return `<article id="evidence-${escape(item.skill)}"><p class="eyebrow">LEARNING LEAD ${index+1}</p><h3>${escape(labels.get(item.skill)||item.skill)}</h3><p><strong>${escape(item.posting_count)} of ${report.postings.length} ads</strong> mention this skill.</p><p>${['python','sql'].includes(item.skill)?'A foundation to investigate before specialist tools.':'A recurring mention; check the role requirements before choosing.'}</p><ul>${examples.map(posting=>`<li>${link(posting.cluster_members[0]?.url,posting.title+' — '+posting.company)}</li>`).join('')}</ul></article>`;
+      return `<article id="evidence-${escape(item.skill)}"><p class="eyebrow">LEARNING LEAD ${index+1}</p><h3>${escape(labels.get(item.skill)||item.skill)}</h3><p><strong>${escape(item.posting_count)} of ${report.postings.length} ads</strong> mention this skill.</p><p>${exportRoles.get(report.filters.role).foundations.includes(item.skill)?'A foundation to investigate before specialist tools.':'A recurring mention; check the role requirements before choosing.'}</p><ul>${examples.map(posting=>`<li>${link(posting.cluster_members[0]?.url,posting.title+' — '+posting.company)}</li>`).join('')}</ul></article>`;
     }).join('');
     return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>RoleRadar — India skill report</title><style>
       *{box-sizing:border-box}body{margin:0;background:#f6f8f2;color:#182e2c;font:16px/1.7 system-ui,sans-serif}main{max-width:960px;margin:auto;padding:44px 28px}header{border-bottom:1px solid #dce5df;padding-bottom:20px}.brand{font-size:28px;font-weight:800;color:#176653}.eyebrow{font-size:11px;letter-spacing:1.5px;color:#176653;font-weight:700}h1{font-size:32px;line-height:1.2}h2{font-size:23px}h3{font-size:22px;margin:8px 0}a{color:#176653;overflow-wrap:anywhere}.stats,.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:26px 0}article,.profile,.limits{background:white;border:1px solid #dce5df;border-radius:10px;padding:20px}article p,article li{font-size:14px}article ul{padding-left:20px}.stats strong{display:block;font-size:30px}.muted,footer{color:#526b67;font-size:13px}.demo{padding:14px;border:2px solid #a03b25}footer{margin-top:28px}.profile p{overflow-wrap:anywhere}@media(max-width:650px){.cards,.stats{grid-template-columns:1fr}}@media print{@page{size:A4;margin:14mm}body{background:white;font-size:11pt}main{padding:0;max-width:none}.cards,.stats{grid-template-columns:repeat(3,minmax(0,1fr))}article,.profile,.limits{break-inside:avoid}h1{font-size:24pt}article{padding:12px}}

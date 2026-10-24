@@ -1,7 +1,7 @@
 param(
     [string]$Database = 'data/roleradar-india.sqlite',
     [ValidateRange(1, 5)]
-    [int]$Pages = 5
+    [int]$Pages = 2
 )
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot

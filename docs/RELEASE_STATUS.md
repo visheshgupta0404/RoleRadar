@@ -2,6 +2,10 @@
 
 Updated 20 October 2026. Working local India-first MVP; not a validated ML product or publicly deployed production service.
 
+## Role expansion — 24 October 2026
+
+This supersedes the narrower data checkpoint below: 13 grouped technical role choices, a shared versioned role catalog, lightweight setup coverage, role-aware foundation heuristics and `rules-0.5` skills are implemented. A bounded Himalayas run added 257 source IDs; 443 stored records yield 441 unexpired/unknown-expiry India source ads. A new drill verified all 443 records and 4,897 candidate mention spans through restore/DuckDB/Parquet. No JOA allowance used. Human labels remain deferred and unchanged; the expanded roles are not independently evaluated. See ROLE_EXPANSION.md for counts, overlap and sampling limits. Current software verification is 101 Python tests plus frontend/lint/format/syntax checks; hosted CI is checked after push. Historical evidence below retains its original scope.
+
 ## Implemented and tested locally
 
 - Separate product routes, categorized/searchable skill selection, tab-session profiles, readable evidence, personal flowchart, HTML/TXT and CSV exports; JSON behind Advanced.

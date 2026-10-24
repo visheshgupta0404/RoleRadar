@@ -1,0 +1,171 @@
+[
+  {
+    "id": "data",
+    "label": "Data engineering",
+    "group": "Data & AI",
+    "pattern": "\\bdata\\s+engineer(?:ing)?\\b",
+    "terms": [
+      "data engineer"
+    ],
+    "foundations": [
+      "python",
+      "sql"
+    ]
+  },
+  {
+    "id": "ml",
+    "label": "AI / ML engineering",
+    "group": "Data & AI",
+    "pattern": "\\b(?:machine learning|ml|ai)\\s+engineer(?:ing)?\\b",
+    "terms": [
+      "machine learning engineer",
+      "ML engineer",
+      "AI engineer"
+    ],
+    "foundations": [
+      "python"
+    ]
+  },
+  {
+    "id": "analyst",
+    "label": "Data analysis / BI",
+    "group": "Data & AI",
+    "pattern": "\\b(?:data\\s+analyst|(?:business intelligence|bi)\\s+(?:analyst|developer|engineer))\\b",
+    "terms": [
+      "data analyst",
+      "business intelligence"
+    ],
+    "foundations": [
+      "sql",
+      "excel"
+    ]
+  },
+  {
+    "id": "scientist",
+    "label": "Data science",
+    "group": "Data & AI",
+    "pattern": "\\bdata\\s+scientist\\b",
+    "terms": [
+      "data scientist"
+    ],
+    "foundations": [
+      "python",
+      "sql"
+    ]
+  },
+  {
+    "id": "analytics",
+    "label": "Analytics engineering",
+    "group": "Data & AI",
+    "pattern": "\\banalytics\\s+engineer(?:ing)?\\b",
+    "terms": [
+      "analytics engineer"
+    ],
+    "foundations": [
+      "sql",
+      "dbt"
+    ]
+  },
+  {
+    "id": "backend",
+    "label": "Backend development",
+    "group": "Software development",
+    "pattern": "\\bback[ -]?end\\b.*\\b(?:engineer|developer|development)\\b|\\b(?:engineer|developer)\\b.*\\bback[ -]?end\\b",
+    "terms": [
+      "backend",
+      "back end"
+    ],
+    "foundations": []
+  },
+  {
+    "id": "frontend",
+    "label": "Frontend development",
+    "group": "Software development",
+    "pattern": "\\bfront[ -]?end\\b.*\\b(?:engineer|developer|development)\\b|\\b(?:engineer|developer)\\b.*\\bfront[ -]?end\\b",
+    "terms": [
+      "frontend",
+      "front end"
+    ],
+    "foundations": [
+      "html",
+      "css",
+      "javascript"
+    ]
+  },
+  {
+    "id": "fullstack",
+    "label": "Full stack development",
+    "group": "Software development",
+    "pattern": "\\bfull[ -]?stack\\b.*\\b(?:engineer|developer|development)\\b|\\b(?:engineer|developer)\\b.*\\bfull[ -]?stack\\b",
+    "terms": [
+      "full stack"
+    ],
+    "foundations": [
+      "html",
+      "css",
+      "javascript"
+    ]
+  },
+  {
+    "id": "software",
+    "label": "Software engineering (general)",
+    "group": "Software development",
+    "pattern": "\\bsoftware\\s+(?:engineer|developer)\\b",
+    "terms": [
+      "software engineer",
+      "software developer"
+    ],
+    "foundations": []
+  },
+  {
+    "id": "devops",
+    "label": "DevOps / SRE / cloud",
+    "group": "Infrastructure & quality",
+    "pattern": "\\b(?:devops|site reliability|cloud|platform)\\s+engineer(?:ing)?\\b|\\bsre\\b",
+    "terms": [
+      "devops",
+      "site reliability",
+      "cloud engineer"
+    ],
+    "foundations": [
+      "linux",
+      "git"
+    ]
+  },
+  {
+    "id": "qa",
+    "label": "QA / test automation",
+    "group": "Infrastructure & quality",
+    "pattern": "\\b(?:qa|quality assurance|software test|test automation|automation test)\\b.*\\b(?:engineer|analyst|tester|developer)\\b|\\bsdet\\b",
+    "terms": [
+      "QA engineer",
+      "test automation"
+    ],
+    "foundations": []
+  },
+  {
+    "id": "mobile",
+    "label": "Mobile development",
+    "group": "Software development",
+    "pattern": "\\b(?:mobile|android|ios|flutter|react native)\\b.*\\b(?:engineer|developer|development)\\b|\\b(?:engineer|developer)\\b.*\\b(?:android|ios|mobile)\\b",
+    "terms": [
+      "mobile developer",
+      "android",
+      "iOS"
+    ],
+    "foundations": []
+  },
+  {
+    "id": "security",
+    "label": "Cybersecurity",
+    "group": "Infrastructure & quality",
+    "pattern": "\\b(?:(?:cyber|application|information|cloud)[ -]?)?security\\s+(?:engineer|analyst)\\b|\\bpenetration\\s+tester\\b",
+    "terms": [
+      "security engineer",
+      "security analyst"
+    ],
+    "foundations": [
+      "linux"
+    ]
+  }
+]

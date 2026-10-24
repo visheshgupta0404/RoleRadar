@@ -1,4 +1,5 @@
 'use strict';
+const insightRoles=typeof module!=='undefined'?require('./role-tools.js'):RoleRadarRoleTools;
 // Pure calculations shared by the browser and regression checks.
 const RoleRadarInsights = {
   filterCatalog(catalog, category, query) {
@@ -55,8 +56,8 @@ const RoleRadarInsights = {
     return [...counts].map(([skill, posting_count]) => ({skill, posting_count}))
       .sort((a,b) => b.posting_count-a.posting_count || a.skill.localeCompare(b.skill));
   },
-  nextSkills(skills, known) {
-    const foundations = ['python', 'sql'];
+  nextSkills(skills, known, role='data') {
+    const foundations = insightRoles.get(role).foundations;
     return skills.filter(s => !known.has(s.skill)).sort((a,b) => {
       const ai=foundations.indexOf(a.skill), bi=foundations.indexOf(b.skill);
       if (ai>=0 || bi>=0) return (ai<0?99:ai)-(bi<0?99:bi);

@@ -22,4 +22,4 @@ roleradar = "jsi.web:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-jsi = ["static/*", "fixtures/*.json"]
+jsi = ["static/*", "fixtures/*.json", "role_catalog.json"]

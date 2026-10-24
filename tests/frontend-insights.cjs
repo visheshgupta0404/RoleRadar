@@ -163,3 +163,13 @@ assert.equal(navigation.parse('/report?source=joa&work_mode=hybrid').source,'all
 assert.equal(navigation.parse('/jobs?source=__proto__&work_mode=imaginary').workMode,'all');
 assert.ok(!navigation.url('/skills','data','all',null,'joa','onsite').includes('work_mode'));
 console.log('Job source/work-mode filters round-trip in URLs without leaking profile skills.');
+
+const roleTools=require('../src/jsi/static/role-tools.js');
+for(const role of roleTools.catalog){
+  assert.equal(navigation.preferences(JSON.stringify({role:role.id})).role,role.id);
+  assert.equal(navigation.parse(navigation.url('/report',role.id)).role,role.id);
+  assert.equal(exportsForUsers.role(role.id),role.label);
+  assert.equal(flow.model({...flowReport,filters:{role:role.id}},catalog,new Set(),[]).target,role.label);
+}
+assert.deepEqual(nextSkills([{skill:'python',posting_count:99},{skill:'javascript',posting_count:2},{skill:'html',posting_count:1}],new Set(),'frontend').map(x=>x.skill),['html','javascript','python']);
+assert.deepEqual(nextSkills([{skill:'python',posting_count:1},{skill:'java',posting_count:8}],new Set(),'backend').map(x=>x.skill),['java','python']);
